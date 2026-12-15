@@ -127,7 +127,7 @@ function renderDesktop(ctx) {
           </div>
           ${week.days.map((day) => `<div class="pgrid-row ${day.key === today ? 'today' : ''}" role="row">
               <div class="pday"><span>${esc(longLabel(day.key).split(' ')[0])}</span>
-                <small>${esc(shortLabel(day.key).split(' ')[1])}</small></div>
+                <small>${esc(shortLabel(day.key).split(' ')[1])}</small>${dayKcal(ctx, day)}</div>
               ${SLOTS.map((slot) => slotCell(ctx, day, slot)).join('')}
             </div>`).join('')}
         </div>
@@ -142,6 +142,30 @@ function dishCardStyle(ctx, dishId) {
   if (ctx.stats.warnings.has(dishId)) return 'dish-warn';
   const c = ctx.stats.colors.get(dishId);
   return c === undefined ? '' : `dup dup-${c}`;
+}
+
+/**
+ * Total des kcal (par portion) des plats de la journée, créneaux de la
+ * fenêtre uniquement. Les repas libres et les plats sans valeur connue ne
+ * sont pas comptés : le survol le signale.
+ */
+function dayKcal(ctx, day) {
+  let total = 0;
+  let counted = 0;
+  let skipped = 0;
+  for (const slot of SLOTS) {
+    if (!day.slots[slot]) continue;
+    const cell = P.getCell(day.key, slot);
+    if (!cell) continue;
+    const dish = cell.dish ? ctx.dishById.get(cell.dish) : null;
+    const kcal = dish ? dishKcal(dish, ctx.ingById) : null;
+    if (kcal == null) { skipped++; continue; }
+    total += kcal;
+    counted++;
+  }
+  if (!counted) return '';
+  const note = skipped ? ` title="${skipped} repas non compté${skipped > 1 ? 's' : ''} (repas libre ou valeurs inconnues)"` : '';
+  return `<em class="day-kcal"${note}>${Math.round(total)} kcal${skipped ? ' +' : ''}</em>`;
 }
 
 function slotCell(ctx, day, slot) {

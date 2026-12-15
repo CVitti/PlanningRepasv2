@@ -54,7 +54,13 @@ export function openIngredientForm(ing = null, { copy = false } = {}) {
 
   const unitSel = $('[name=unit]', body);
   const syncUnit = () => {
-    $('.grams-field', body).hidden = NATIVE_GRAMS.includes(unitSel.value);
+    // Masqué sans être retiré de la mise en page : Catégorie et Magasin
+    // gardent leur place quelle que soit l'unité choisie.
+    const native = NATIVE_GRAMS.includes(unitSel.value);
+    const field = $('.grams-field', body);
+    field.style.visibility = native ? 'hidden' : '';
+    field.setAttribute('aria-hidden', String(native));
+    $('[name=gramsPerUnit]', body).disabled = native;
     $('[data-unit-label]', body).textContent = unitSel.value;
   };
   unitSel.addEventListener('change', syncUnit);
