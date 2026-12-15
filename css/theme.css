@@ -24,8 +24,7 @@
   --placed: #8fcfa6;
   --placed-bg: #dcf2e3;
   --placed-border: #2f9a5a;
-  --free: #b0417f;
-  --free-bg: #fbe9f3;
+  --free: #0a86a8;
   --off-bg: repeating-linear-gradient(45deg, #ecebe7 0 8px, #f4f3ef 8px 16px);
   --passed-filter: grayscale(1);
   --passed-opacity: .45;
@@ -78,8 +77,7 @@
   --placed: #7ddc9c;
   --placed-bg: #1f4a31;
   --placed-border: #7ddc9c;
-  --free: #f59ad0;
-  --free-bg: #4a2a3e;
+  --free: #5ccfee;
   --off-bg: repeating-linear-gradient(45deg, #202227 0 8px, #2a2d34 8px 16px);
   --passed-filter: grayscale(1);
   --passed-opacity: .4;

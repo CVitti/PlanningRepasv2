@@ -15,7 +15,7 @@
 
 import { esc, html, $, isMobile, byName } from '../core/dom.js';
 import { addDays, longLabel, shortLabel, toKey } from '../core/dates.js';
-import { confirmDialog } from '../core/modal.js';
+import { confirmDialog, openModal } from '../core/modal.js';
 import { toastSuccess, toastInfo } from '../core/toast.js';
 import { Storage } from '../core/storage.js';
 import { SLOTS, SLOT_LABELS, SLOT_SHORT } from '../model/defaults.js';
@@ -189,10 +189,11 @@ function slotCell(ctx, day, slot) {
         </span>
       </div>`;
   } else if (cell?.free) {
-    inner = `<div class="pcard free" ${locked ? '' : 'draggable="true"'} data-drag="cell">
+    // Toute la carte ouvre l'édition de la note (les boutons gardent leur action).
+    inner = `<div class="pcard free" ${locked ? '' : 'draggable="true"'} data-drag="cell" data-act="edit-note"
+        title="Cliquer pour ${cell.note ? 'modifier' : 'ajouter'} une note">
         <span class="free-kicker">Repas libre</span>
-        <span class="pcard-name free-text ${cell.note ? '' : 'placeholder'}" data-act="edit-note"
-          title="Cliquer pour modifier la note">${esc(cell.note || 'Ajouter une note…')}</span>
+        <span class="pcard-name free-text">${esc(cell.note || '')}</span>
         <span class="pcard-actions">
           ${actBtn('shop', 'Ajouter à la liste de courses', { act: 'free-shop' })}
           ${locked ? '' : actBtn('remove', 'Retirer du créneau', { act: 'remove' })}
@@ -234,6 +235,7 @@ function dishPanel(ctx) {
           </div>
           <div class="dcard-slots">${SLOT_BADGES(d.slots)}</div>
           <span class="dcard-actions">
+            ${d.slots.includes('pdj') ? actBtn('fill', 'Placer sur tous les petits-déjeuners de la semaine', { act: 'fill-pdj' }) : ''}
             ${actBtn('view', 'Aperçu', { act: 'view-dish' })}
             ${actBtn('edit', 'Modifier', { act: 'edit-dish' })}
             ${actBtn('delete', 'Supprimer', { act: 'delete-dish' })}
@@ -241,6 +243,49 @@ function dishPanel(ctx) {
         </div>`;
       }).join('') || '<p class="muted">Aucun plat.</p>'}
     </div>`;
+}
+
+/**
+ * Place un plat sur tous les petits-déjeuners de la semaine affichée.
+ * Sont écartés : les créneaux verrouillés, déjà passés ou contenant déjà ce
+ * plat. Si certains contiennent un autre repas, on demande s'il faut les
+ * remplacer ou ne remplir que les cases vides.
+ */
+async function fillBreakfasts(ctx, dish) {
+  const targets = P.breakfastTargets(ctx.week,
+    (s) => !isPassed(s.key, s.slot, ctx.settings.cutoff, ctx.now))
+    .filter((t) => t.cell?.dish !== dish.id);
+  if (!targets.length) {
+    toastInfo('Aucun petit-déjeuner à remplir cette semaine (déjà placé, passé ou verrouillé).');
+    return;
+  }
+  const empty = targets.filter((t) => !P.hasContent(t.cell));
+  const taken = targets.length - empty.length;
+  let chosen = targets;
+  if (taken) {
+    const plural = taken > 1;
+    const answer = await new Promise((resolve) => {
+      let pick = null;
+      const p = document.createElement('p');
+      p.className = 'confirm-text';
+      p.textContent = `${taken} petit${plural ? 's' : ''}-déjeuner${plural ? 's' : ''} de la semaine `
+        + `contien${plural ? 'nent' : 't'} déjà un autre repas. Faut-il ${plural ? 'les' : 'le'} remplacer par « ${dish.name} » ?`;
+      openModal({
+        title: 'Petits-déjeuners de la semaine',
+        body: p,
+        actions: [
+          { label: 'Annuler' },
+          ...(empty.length ? [{ label: 'Cases vides seulement', onClick: () => { pick = 'empty'; } }] : []),
+          { label: 'Tout remplacer', kind: 'primary', onClick: () => { pick = 'all'; } },
+        ],
+        onClose: () => resolve(pick),
+      });
+    });
+    if (!answer) return;
+    if (answer === 'empty') chosen = empty;
+  }
+  P.placeDishOn(chosen, dish.id);
+  toastSuccess(`« ${dish.name} » placé sur ${chosen.length} petit${chosen.length > 1 ? 's' : ''}-déjeuner${chosen.length > 1 ? 's' : ''}.`);
 }
 
 /* ---------- Événements (ordinateur) ---------- */
@@ -267,7 +312,7 @@ function bindDesktop(el, ctx) {
         if (d) openDishDetail(d, { week: ctx.week, key, slot });
         break;
       }
-      case 'edit-note': editNote(e.target.closest('.free-text'), key, slot); break;
+      case 'edit-note': editNote(slotEl.querySelector('.free-text'), key, slot); break;
       case 'free-shop': {
         addFreeMeal(key, slot, P.getCell(key, slot)?.note || '');
         toastSuccess('Repas libre ajouté à la liste de courses.');
@@ -282,6 +327,7 @@ function bindDesktop(el, ctx) {
         break;
       case 'unlock-all': P.unlockWeek(ctx.week); toastInfo('Créneaux déverrouillés.'); break;
       case 'new-dish': openDishForm(null); break;
+      case 'fill-pdj': fillBreakfasts(ctx, dish); break;
       case 'view-dish': openDishDetail(dish); break;
       case 'edit-dish': openDishForm(dish); break;
       case 'delete-dish':
@@ -337,6 +383,8 @@ function bindDesktop(el, ctx) {
 
 /** Édition sur place de la note d'un repas libre. */
 function editNote(span, key, slot) {
+  // Déjà en cours d'édition (clic dans le champ, qui est dans la carte).
+  if (!span) return;
   const cell = P.getCell(key, slot);
   const input = document.createElement('input');
   input.className = 'note-input';
