@@ -71,6 +71,7 @@
 .pday { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; }
 .pday span { font-weight: 700; }
 .pday small { color: var(--text-muted); }
+.day-kcal { margin-top: 4px; font-style: normal; font-size: .78rem; font-weight: 600; color: var(--text); }
 
 /* ---------- Créneaux ---------- */
 
@@ -170,14 +171,6 @@
   gap: 2px;
   opacity: 0;
   transition: opacity .12s;
-}
-/* Plats et cartes du catalogue : fond derrière les boutons pour masquer le
-   texte long en dessous. Pas sur les repas de la grille, où il masquerait la couleur du plat. */
-.dcard-actions, .card-actions {
-  background: var(--surface);
-  border-radius: 9px;
-  padding: 2px;
-  box-shadow: var(--shadow);
 }
 .pcard:hover .pcard-actions, .pcard:focus-within .pcard-actions,
 .dcard:hover .dcard-actions, .dcard:focus-within .dcard-actions,
