@@ -15,7 +15,8 @@
  *   shopping:    [{ id, name, ingredientId|null, qty|null, unit, categoryId,
  *                   storeId|null, checked }],
  *   favorites:   [{ id, name, qty|null, unit, categoryId, storeId|null }],
- *   settings:    { window, cutoff, weeksBefore, weeksAfter }
+ *   settings:    { window, cutoff, weeksBefore, weeksAfter },
+ *   rev, writer: révision et auteur de la dernière sauvegarde (storage.js)
  * }
  *
  * Les quantités d'un plat sont toujours pour UNE portion. « portions » est
