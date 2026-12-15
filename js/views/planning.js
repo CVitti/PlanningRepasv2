@@ -27,6 +27,7 @@ import { addFreeMeal } from '../model/shopping.js';
 import { openDishDetail } from './dish-detail.js';
 import { openDishForm } from './dish-form.js';
 import { SLOT_BADGES } from './widgets.js';
+import { actBtn, icon } from './icons.js';
 
 // État d'affichage (non enregistré) : semaine affichée et filtre de la liste.
 let weekOffset = 0;
@@ -99,7 +100,7 @@ function renderDesktop(ctx) {
         <div class="planning-toolbar">
           ${weekNav(ctx)}
           <div class="toolbar-actions">
-            ${P.weekHasLocks(week) ? '<button class="btn btn-ghost" data-act="unlock-all">🔓 Tout déverrouiller</button>' : ''}
+            ${P.weekHasLocks(week) ? `<button class="btn btn-ghost" data-act="unlock-all">${icon('unlock')} Tout déverrouiller</button>` : ''}
             <button class="btn btn-ghost" data-act="clear-week">Vider la semaine</button>
           </div>
         </div>
@@ -131,8 +132,9 @@ function slotCell(ctx, day, slot) {
   const cell = P.getCell(day.key, slot);
   const locked = !!cell?.locked;
   const passed = isPassed(day.key, slot, ctx.settings.cutoff, ctx.now);
-  const lockBtn = `<button class="icon-btn lock-btn ${locked ? 'on' : ''}" data-act="lock"
-      title="${locked ? 'Déverrouiller' : 'Verrouiller'} ce créneau" aria-label="${locked ? 'Déverrouiller' : 'Verrouiller'}">${locked ? '🔒' : '🔓'}</button>`;
+  const lockBtn = locked
+    ? actBtn('lock', 'Déverrouiller ce créneau', { act: 'lock', cls: 'lock-btn on' })
+    : actBtn('unlock', 'Verrouiller ce créneau', { act: 'lock', cls: 'lock-btn' });
   let inner;
   if (cell?.dish) {
     const dish = ctx.dishById.get(cell.dish);
@@ -141,8 +143,8 @@ function slotCell(ctx, day, slot) {
         <span class="pcard-name">${esc(dish?.name || 'Plat supprimé')}</span>
         <span class="pcard-kcal">${kcal == null ? '— kcal' : `${Math.round(kcal)} kcal`}</span>
         <span class="pcard-actions">
-          <button class="icon-btn" data-act="preview" title="Aperçu" aria-label="Aperçu">👁</button>
-          ${locked ? '' : '<button class="icon-btn" data-act="remove" title="Retirer" aria-label="Retirer">✕</button>'}
+          ${actBtn('view', 'Aperçu', { act: 'preview' })}
+          ${locked ? '' : actBtn('remove', 'Retirer du créneau', { act: 'remove' })}
         </span>
       </div>`;
   } else if (cell?.free) {
@@ -150,8 +152,8 @@ function slotCell(ctx, day, slot) {
         <span class="pcard-name free-text ${cell.note ? '' : 'placeholder'}" data-act="edit-note"
           title="Cliquer pour modifier la note">${esc(cell.note || 'Repas libre')}</span>
         <span class="pcard-actions">
-          <button class="icon-btn" data-act="free-shop" title="Ajouter à la liste de courses" aria-label="Ajouter aux courses">🛒</button>
-          ${locked ? '' : '<button class="icon-btn" data-act="remove" title="Retirer" aria-label="Retirer">✕</button>'}
+          ${actBtn('shop', 'Ajouter à la liste de courses', { act: 'free-shop' })}
+          ${locked ? '' : actBtn('remove', 'Retirer du créneau', { act: 'remove' })}
         </span>
       </div>`;
   } else {
@@ -189,9 +191,9 @@ function dishPanel(ctx) {
           </div>
           <div class="dcard-slots">${SLOT_BADGES(d.slots)}</div>
           <span class="dcard-actions">
-            <button class="icon-btn" data-act="view-dish" title="Aperçu" aria-label="Aperçu">👁</button>
-            <button class="icon-btn" data-act="edit-dish" title="Modifier" aria-label="Modifier">✎</button>
-            <button class="icon-btn" data-act="delete-dish" title="Supprimer" aria-label="Supprimer">🗑</button>
+            ${actBtn('view', 'Aperçu', { act: 'view-dish' })}
+            ${actBtn('edit', 'Modifier', { act: 'edit-dish' })}
+            ${actBtn('delete', 'Supprimer', { act: 'delete-dish' })}
           </span>
         </div>`;
       }).join('') || '<p class="muted">Aucun plat.</p>'}

@@ -23,7 +23,7 @@ export function openModal({ title, body, actions = [], size = '', onClose } = {}
       <div class="modal ${size ? `modal-${size}` : ''}">
         <div class="modal-head">
           <h2>${esc(title)}</h2>
-          <button class="icon-btn modal-x" type="button" aria-label="Fermer">✕</button>
+          <button class="act-btn act-neutral modal-x" type="button" aria-label="Fermer" title="Fermer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="modal-body"></div>
         <div class="modal-foot"></div>

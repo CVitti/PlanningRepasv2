@@ -8,6 +8,7 @@ import { esc, fmtNum, fmtQty } from '../core/dom.js';
 import { NUTRIENTS, UNIT_TYPES } from '../model/defaults.js';
 import { formatValue } from '../model/nutrition.js';
 import { unitsByType, sorted, categoriesOrdered } from '../model/catalog.js';
+import { actBtn } from './icons.js';
 
 /** Pas des boutons −/+ : demandé à 0,5 au maximum, quelle que soit l'unité. */
 export const QTY_STEP = 0.5;
@@ -73,9 +74,9 @@ export function recipePreview(text) {
 /** Contrôle de quantité − [champ] + (le champ accepte toute valeur positive). */
 export function qtyControl(value, attrs = '') {
   return `<span class="qty-ctl">
-      <button type="button" class="icon-btn" data-step="-1" aria-label="Diminuer">−</button>
+      ${actBtn('minus', 'Diminuer', { attrs: 'data-step="-1"' })}
       <input type="text" inputmode="decimal" value="${esc(value == null ? '' : fmtNum(value, 3))}" ${attrs}>
-      <button type="button" class="icon-btn" data-step="1" aria-label="Augmenter">+</button>
+      ${actBtn('plus', 'Augmenter', { attrs: 'data-step="1"' })}
     </span>`;
 }
 
@@ -84,6 +85,19 @@ export function stepQty(current, dir) {
   const q = Number.isFinite(current) ? current : 0;
   const next = Math.round((q + dir * QTY_STEP) * 1000) / 1000;
   return next > 0 ? next : q;
+}
+
+/**
+ * Variables CSS d'un magasin : sa couleur et une couleur de texte lisible
+ * dessus (noir sur une couleur claire, blanc sur une couleur foncée, seuil
+ * d'égal contraste WCAG), car la couleur est choisie librement.
+ */
+export function storeVars(store) {
+  const hex = /^#[0-9a-f]{6}$/i.test(store?.color || '') ? store.color : '#cfcfcf';
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return `--store:${hex};--store-text:${lum > 0.18 ? '#1c1c1c' : '#ffffff'}`;
 }
 
 export const SLOT_BADGES = (slots) => slots.map((s) => `<span class="badge badge-${s}">${{ pdj: 'P.-déj.', midi: 'Midi', soir: 'Soir' }[s]}</span>`).join('');

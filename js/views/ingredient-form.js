@@ -31,18 +31,21 @@ export function openIngredientForm(ing = null, { copy = false } = {}) {
   const val = (v) => (v == null ? '' : fmtNum(v, 3));
 
   const body = html(`<form class="form form-grid" autocomplete="off">
-      <label>Nom <input name="name" value="${esc(draft.name)}" required></label>
+      <label class="span-2">Nom <input name="name" value="${esc(draft.name)}" required></label>
       <label>Unité <select name="unit">${unitOptions(draft.unit)}</select></label>
+      <!-- Équivalence sur une seule ligne : « 1 Boite = [ 980 ] g ». -->
+      <label class="grams-field">Équivalent en grammes
+        <span class="equiv-row"><span>1 <strong data-unit-label>${esc(draft.unit)}</strong> =</span>
+          <input name="gramsPerUnit" inputmode="decimal" value="${val(draft.gramsPerUnit)}" placeholder="inconnu">
+          <span>g</span></span>
+      </label>
       <label>Catégorie <select name="categoryId">${categoryOptions(draft.categoryId)}</select></label>
       <label>Magasin <select name="storeId">${storeOptions(draft.storeId)}</select></label>
-      <label class="grams-field">Équivalent en grammes pour 1 <span data-unit-label>${esc(draft.unit)}</span>
-        <input name="gramsPerUnit" inputmode="decimal" value="${val(draft.gramsPerUnit)}" placeholder="inconnu">
-      </label>
       <details class="span-2" ${draft.nutrition ? 'open' : ''}>
         <summary>Valeurs nutritionnelles</summary>
         <p class="muted small">Un champ vide signifie « inconnu » ; 0 est une vraie valeur.</p>
         <div class="nutri-fields">
-          <label>Pour (g) <input name="per" inputmode="decimal" value="${val(n.per ?? 100)}"></label>
+          <label>Quantité de référence <span class="equiv-row"><input name="per" inputmode="decimal" value="${val(n.per ?? 100)}"><span>g</span></span></label>
           ${NUTRIENTS.map((x) => `<label>${esc(x.label)} (${x.unit})
             <input name="n-${x.key}" inputmode="decimal" value="${val(n[x.key])}"></label>`).join('')}
         </div>

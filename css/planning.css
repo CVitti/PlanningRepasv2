@@ -57,7 +57,7 @@
 .pgrid-head > div { padding: 10px 12px; }
 .pgrid-row { border-bottom: 1px solid var(--border); }
 .pgrid-row:last-child { border-bottom: 0; }
-.pgrid-row.today { background: var(--today); }
+.pgrid-row.today { background: var(--today); box-shadow: inset 4px 0 0 var(--accent); }
 .pgrid-row.today .pday span { color: var(--accent-strong); }
 .pday { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; }
 .pday span { font-weight: 700; }
@@ -92,14 +92,12 @@
 
 .lock-btn {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  min-width: 24px;
-  height: 24px;
-  font-size: .75rem;
+  top: 4px;
+  right: 4px;
   opacity: 0;
   z-index: 2;
 }
+.lock-btn.on { background: var(--act-lock); color: var(--surface); border-color: var(--act-lock); }
 .slot:hover .lock-btn, .lock-btn.on, .lock-btn:focus-visible { opacity: 1; }
 
 /* ---------- Carte de plat dans un créneau ---------- */
@@ -112,7 +110,7 @@
   justify-content: center;
   gap: 2px;
   padding: 8px 10px;
-  padding-right: 26px;
+  padding-right: 34px;
   border-radius: 10px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -137,7 +135,8 @@
   opacity: 0;
   transition: opacity .12s;
   background: var(--surface);
-  border-radius: 8px;
+  border-radius: 9px;
+  padding: 2px;
   box-shadow: var(--shadow);
 }
 .pcard:hover .pcard-actions, .pcard:focus-within .pcard-actions,

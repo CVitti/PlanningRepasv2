@@ -14,8 +14,9 @@ import { Storage } from '../core/storage.js';
 import { availableWeeks, weekLabel } from '../model/week.js';
 import * as S from '../model/shopping.js';
 import { defaultCategoryId, findById, mapById, sorted, upsert, remove } from '../model/catalog.js';
-import { unitOptions, categoryOptions, storeOptions } from './widgets.js';
+import { unitOptions, categoryOptions, storeOptions, storeVars } from './widgets.js';
 import { openSimpleForm } from './simple-form.js';
+import { actBtn } from './icons.js';
 
 let selectedWeekOffset = null;
 
@@ -100,11 +101,11 @@ function favoritesCard() {
         <button class="btn btn-small" data-act="fav-new">＋ Favori</button></div>
       <div class="fav-list">${favs.map((f) => {
         const store = stores.get(f.storeId);
-        return `<span class="fav" data-fav="${esc(f.id)}" ${store ? `style="--store:${esc(store.color)}"` : ''}>
+        return `<span class="fav" data-fav="${esc(f.id)}" ${store ? `style="${storeVars(store)}"` : ''}>
           <button class="fav-add" data-act="fav-add" title="Ajouter à la liste">★ ${esc(f.name)}
             ${f.qty != null ? `<small>${esc(fmtQty(f.qty, f.unit))}</small>` : ''}</button>
-          <button class="icon-btn" data-act="fav-edit" title="Modifier" aria-label="Modifier">✎</button>
-          <button class="icon-btn" data-act="fav-delete" title="Supprimer" aria-label="Supprimer">✕</button>
+          ${actBtn('edit', 'Modifier le favori', { act: 'fav-edit', cls: 'act-sm' })}
+          ${actBtn('delete', 'Supprimer le favori', { act: 'fav-delete', cls: 'act-sm' })}
         </span>`;
       }).join('') || '<p class="muted small">Aucun favori : ajoute tes achats réguliers pour les retrouver en un clic.</p>'}</div>
     </div>`;
@@ -114,7 +115,7 @@ function favoritesCard() {
 
 function storeGroup({ store, categories }, mobile) {
   const sid = store?.id || 'none';
-  return `<div class="store-group ${store ? '' : 'no-store'}" ${store ? `style="--store:${esc(store.color)}"` : ''}>
+  return `<div class="store-group ${store ? '' : 'no-store'}" ${store ? `style="${storeVars(store)}"` : ''}>
       <h3 class="store-title"><span class="store-dot"></span>${esc(store?.name || 'Sans magasin')}</h3>
       ${categories.map(({ category, items }) => {
         const gid = `${sid}-${category.id}`;
@@ -138,8 +139,8 @@ function itemRow(it, mobile) {
       <select data-field="unit" aria-label="Unité">${unitOptions(it.unit, { allowEmpty: true })}</select>
       <select data-field="categoryId" aria-label="Catégorie">${categoryOptions(it.categoryId)}</select>
       <select data-field="storeId" aria-label="Magasin">${storeOptions(it.storeId)}</select>
-      <button class="icon-btn" data-act="to-fav" title="Enregistrer comme favori" aria-label="Enregistrer comme favori">☆</button>
-      <button class="icon-btn" data-act="delete" title="Supprimer" aria-label="Supprimer">🗑</button>
+      ${actBtn('fav', 'Enregistrer comme favori', { act: 'to-fav' })}
+      ${actBtn('delete', 'Supprimer', { act: 'delete' })}
     </div>`;
 }
 

@@ -18,6 +18,7 @@ import { SLOTS, SLOT_LABELS } from '../model/defaults.js';
 import { compositionNutrition } from '../model/nutrition.js';
 import { list, mapById, upsert } from '../model/catalog.js';
 import { nutritionTable, recipePreview, qtyControl, stepQty } from './widgets.js';
+import { actBtn } from './icons.js';
 
 /**
  * @param {object|null} dish  plat à modifier, ou null pour un nouveau
@@ -78,7 +79,7 @@ export function openDishForm(dish = null, { copy = false } = {}) {
           <span class="compo-name">${esc(x.ing.name)}</span>
           ${qtyControl(x.qty, 'data-qty aria-label="Quantité"')}
           <span class="compo-unit">${esc(x.ing.unit)}</span>
-          <button type="button" class="icon-btn" data-remove aria-label="Retirer">✕</button>
+          ${actBtn('remove', 'Retirer de la composition', { attrs: 'data-remove' })}
         </div>`).join('')
       : '<p class="muted drop-hint">Glisse des ingrédients ici (ou clique dessus).</p>';
     renderNutri();
