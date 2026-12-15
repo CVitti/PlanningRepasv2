@@ -25,7 +25,7 @@
   background: var(--surface-2);
 }
 .mslot + .mslot { margin-top: 6px; }
-.mslot.passed { filter: var(--passed-filter); opacity: .75; }
+.mslot.passed { filter: var(--passed-filter); opacity: var(--passed-opacity); }
 .mslot-label { width: 76px; flex: none; font-size: .8rem; color: var(--text-muted); font-weight: 600; }
 .mslot-dish { flex: 1; font-weight: 500; }
 .mslot-go { color: var(--text-muted); font-size: 1.2rem; }
