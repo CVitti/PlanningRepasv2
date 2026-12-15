@@ -89,22 +89,31 @@
 }
 .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
 
+/*
+ * Badges : chaque type a son couple fond / texte (variables --b-*-bg/fg du
+ * thème), choisi pour rester lisible sur toutes les cartes, y compris les
+ * cartes teintées (plat répété, placé, portions manquantes). Le liseré de la
+ * couleur du texte détache le badge d'un fond de teinte voisine.
+ */
 .badge {
+  --b-bg: var(--b-neutral-bg);
+  --b-fg: var(--b-neutral-fg);
   display: inline-block;
-  color: var(--badge-text) !important;
   padding: 1px 7px;
   border-radius: 999px;
   font-size: .72rem;
-  font-weight: 600;
-  background: var(--surface-3);
-  color: var(--text);
+  font-weight: 700;
+  background: var(--b-bg);
+  color: var(--b-fg) !important;
+  border: 1px solid color-mix(in srgb, var(--b-fg) 35%, transparent);
   white-space: nowrap;
 }
-.badge-pdj { background: var(--pdj); }
-.badge-midi { background: var(--midi); }
-.badge-soir { background: var(--soir); }
-.badge-portions { background: var(--accent); }
-.badge-placed { background: var(--placed); }
+.badge-pdj { --b-bg: var(--b-pdj-bg); --b-fg: var(--b-pdj-fg); }
+.badge-midi { --b-bg: var(--b-midi-bg); --b-fg: var(--b-midi-fg); }
+.badge-soir { --b-bg: var(--b-soir-bg); --b-fg: var(--b-soir-fg); }
+.badge-portions { --b-bg: var(--b-portions-bg); --b-fg: var(--b-portions-fg); }
+.badge-placed { --b-bg: var(--b-placed-bg); --b-fg: var(--b-placed-fg); }
+.badge-remaining { --b-bg: var(--b-remaining-bg); --b-fg: var(--b-remaining-fg); }
 
 .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
 
