@@ -27,15 +27,15 @@ export function openDishDetail(dish, ctx = null) {
     ? (r) => `<small class="remaining">(${esc(fmtQty(Math.round(r.qty * remaining * 1000) / 1000, r.ing.unit))} pour les ${remaining} portions restantes)</small>`
     : null;
 
+  // La section « Préparation » n’est affichée que si la recette contient du texte.
   const body = html(`<div class="dish-detail">
       <div class="detail-meta">${SLOT_BADGES(dish.slots)}
         ${dish.portions > 1 ? `<span class="badge badge-portions">Préparé pour ${dish.portions} portions</span>` : ''}
-        ${remaining > 1 ? `<span class="badge">${remaining} portions restantes cette semaine</span>` : ''}
+        ${remaining > 1 ? `<span class="badge badge-remaining">${remaining} portions restantes cette semaine</span>` : ''}
       </div>
       <h3>Ingrédients (par portion)</h3>
       ${nutritionTable(nutrition, { qtyExtra })}
-      <h3>Préparation</h3>
-      ${recipePreview(dish.recipe)}
+      ${String(dish.recipe || '').trim() ? `<h3>Préparation</h3>${recipePreview(dish.recipe)}` : ''}
     </div>`);
   openModal({ title: dish.name, body, size: 'wide' });
 }

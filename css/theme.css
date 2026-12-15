@@ -37,9 +37,14 @@
   --dup-0: #ffd9d9; --dup-1: #d6e9ff; --dup-2: #dcf3d3; --dup-3: #fff0c4; --dup-4: #e8dbff;
   --dup-5: #ffdcef; --dup-6: #d2f2ee; --dup-7: #ffe4cc; --dup-8: #dfe4ff; --dup-9: #eef4c8;
 
-  /* Badges de créneau (texte foncé dans les deux thèmes). */
-  --pdj: #f3e09b; --midi: #b8e0a8; --soir: #c3b5ef;
-  --badge-text: #1f1f1f;
+  /* Badges : fond pastel et texte foncé de la même teinte. */
+  --b-neutral-bg: #e4e1da; --b-neutral-fg: #3d3a35;
+  --b-pdj-bg: #f6e3a1; --b-pdj-fg: #5e4400;
+  --b-midi-bg: #cdeac0; --b-midi-fg: #235014;
+  --b-soir-bg: #ddd3fa; --b-soir-fg: #45308f;
+  --b-portions-bg: #d3e4fb; --b-portions-fg: #1b4885;
+  --b-placed-bg: #b9e6c9; --b-placed-fg: #155c30;
+  --b-remaining-bg: #ffdcc2; --b-remaining-fg: #8a3b00;
 
   /* Couleurs des boutons d'action : une par type d'action. */
   --act-view: #2f6fc0; --act-edit: #b06a00; --act-delete: #c23a3a; --act-lock: #7550c4;
@@ -84,9 +89,15 @@
   --dup-0: #7a3e3e; --dup-1: #2f5a8c; --dup-2: #3f6e38; --dup-3: #75621f; --dup-4: #5b4793;
   --dup-5: #823f68; --dup-6: #236d66; --dup-7: #85552a; --dup-8: #3e4f91; --dup-9: #5f6b22;
 
-  /* Badges : couleurs pastel vives et texte foncé, comme en clair. */
-  --pdj: #f3dc84; --midi: #9fdc8c; --soir: #b9a6ff;
-  --badge-text: #1f1f1f;
+  /* Badges : fond vif et texte très foncé, lisibles sur les cartes sombres
+     comme sur les cartes teintées. */
+  --b-neutral-bg: #d4d0c8; --b-neutral-fg: #22201c;
+  --b-pdj-bg: #f3d36b; --b-pdj-fg: #2b2100;
+  --b-midi-bg: #8fd67a; --b-midi-fg: #10300a;
+  --b-soir-bg: #b09bff; --b-soir-fg: #1d1145;
+  --b-portions-bg: #8cbcff; --b-portions-fg: #0b2447;
+  --b-placed-bg: #6fd894; --b-placed-fg: #0b3319;
+  --b-remaining-bg: #ffb27a; --b-remaining-fg: #3d1800;
 
   --act-view: #8cc0ff; --act-edit: #ffc061; --act-delete: #ff8a8a; --act-lock: #c1a6ff;
   --act-copy: #6fe0d2; --act-shop: #7ee39b; --act-fav: #ffd65c; --act-neutral: #c9c6be;
