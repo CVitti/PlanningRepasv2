@@ -90,11 +90,28 @@ function handleNav(e) {
   return true;
 }
 
+/**
+ * Créneau du prochain repas à venir (« jour|créneau »), seul à recevoir le
+ * fond du jour en cours : le premier créneau de la fenêtre, à partir
+ * d'aujourd'hui, dont l'heure limite n'est pas encore passée.
+ */
+function nextSlotId(ctx) {
+  const today = toKey(ctx.now);
+  for (const day of ctx.week.days) {
+    if (day.key < today) continue;
+    for (const slot of SLOTS) {
+      if (day.slots[slot] && !isPassed(day.key, slot, ctx.settings.cutoff, ctx.now)) return `${day.key}|${slot}`;
+    }
+  }
+  return null;
+}
+
 /* ---------- Ordinateur ---------- */
 
 function renderDesktop(ctx) {
   const { week, now } = ctx;
   const today = toKey(now);
+  ctx.nextSlot = nextSlotId(ctx);
   const el = html(`<div class="planning-page">
       <section class="planning-main">
         <div class="planning-toolbar">
@@ -161,7 +178,8 @@ function slotCell(ctx, day, slot) {
     inner = locked ? '<span class="muted small">Verrouillé</span>'
       : '<button class="btn btn-small btn-free" data-act="free">Libre</button>';
   }
-  return `<div class="slot ${passed ? 'passed' : ''} ${locked ? 'locked' : ''}" data-key="${day.key}" data-slot="${slot}">
+  const next = ctx.nextSlot === `${day.key}|${slot}`;
+  return `<div class="slot ${passed ? 'passed' : ''} ${next ? 'next' : ''} ${locked ? 'locked' : ''}" ${next ? 'title="Prochain repas"' : ''} data-key="${day.key}" data-slot="${slot}">
       ${inner}${lockBtn}</div>`;
 }
 
@@ -326,6 +344,7 @@ function editNote(span, key, slot) {
 function renderMobile(ctx) {
   const { week, now } = ctx;
   const today = toKey(now);
+  const nextSlot = nextSlotId(ctx);
   const el = html(`<div class="planning-mobile">
       ${weekNav(ctx)}
       ${week.days.map((day) => {
@@ -339,7 +358,8 @@ function renderMobile(ctx) {
             const passed = isPassed(day.key, slot, ctx.settings.cutoff, now);
             const text = dish ? esc(dish.name)
               : cell?.free ? `<em>${esc(cell.note || 'Repas libre')}</em>` : '<span class="muted">—</span>';
-            return `<div class="mslot ${passed ? 'passed' : ''} ${dish ? dishCardStyle(ctx, dish.id) : ''}"
+            const next = nextSlot === `${day.key}|${slot}`;
+            return `<div class="mslot ${passed ? 'passed' : ''} ${next ? 'next' : ''} ${dish ? dishCardStyle(ctx, dish.id) : ''}"
                 ${dish ? `data-key="${day.key}" data-slot="${slot}"` : ''}>
                 <span class="mslot-label">${SLOT_SHORT[slot]}</span><span class="mslot-dish">${text}</span>
                 ${dish ? '<span class="mslot-go">›</span>' : ''}</div>`;

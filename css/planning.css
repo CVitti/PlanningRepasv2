@@ -14,13 +14,20 @@
 
 /* ---------- Barre d'outils ---------- */
 
+.planning-main { container-type: inline-size; }
+/* Navigation de semaine centrée au-dessus du tableau, actions à droite. */
 .planning-toolbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   margin-bottom: 12px;
+}
+.planning-toolbar .week-nav { grid-column: 2; justify-content: center; }
+.planning-toolbar .toolbar-actions { grid-column: 3; justify-self: end; flex-wrap: wrap; justify-content: flex-end; }
+/* Tableau étroit : pas la place de centrer, la barre repasse sur une ligne. */
+@container (max-width: 880px) {
+  .planning-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; }
 }
 .week-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .week-title { display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
@@ -57,7 +64,9 @@
 .pgrid-head > div { padding: 10px 12px; }
 .pgrid-row { border-bottom: 1px solid var(--border); }
 .pgrid-row:last-child { border-bottom: 0; }
-.pgrid-row.today { background: var(--today); box-shadow: inset 4px 0 0 var(--accent-strong); }
+/* Jour en cours : liseré et nom du jour ; le fond ne colore que la case du
+   prochain repas à venir (.slot.next). */
+.pgrid-row.today { box-shadow: inset 4px 0 0 var(--accent-strong); }
 .pgrid-row.today .pday span { color: var(--accent-strong); }
 .pday { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; }
 .pday span { font-weight: 700; }
@@ -76,6 +85,10 @@
 }
 .slot > .btn-free, .slot > .muted { align-self: center; }
 .slot.slot-off { background: var(--off-bg); }
+.slot.next { background: var(--today); }
+/* La carte d'un plat (hors portions manquantes) laisse voir ce fond, sinon
+   seul le pourtour de la case serait coloré. */
+.slot.next > .pcard:not(.free):not(.dish-warn) { background: transparent; }
 /*
  * Créneau dépassé : son contenu est grisé et estompé, mais pas le bouton de
  * verrou, pour qu'il reste lisible. Le survol le ravive pour pouvoir agir.
@@ -86,6 +99,11 @@
   transition: opacity .12s, filter .12s;
 }
 .slot.passed:hover > :not(.lock-btn) { opacity: .85; filter: none; }
+
+/* Portion passée d'un plat répété : la couleur reste, assombrie, et seul le
+   texte est estompé. */
+.slot.passed > .pcard.dup { filter: none; opacity: 1; border-color: color-mix(in srgb, var(--dup), var(--dup-past-mix)); }
+.slot.passed > .pcard.dup > :not(.pcard-actions) { opacity: .55; }
 .slot.locked { box-shadow: inset 0 0 0 2px var(--accent); }
 .slot.drop-hover { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-strong); }
 
@@ -120,6 +138,8 @@
   min-width: 0;
 }
 .pcard:active { cursor: grabbing; }
+/* Plat répété : bordure de sa couleur, fond neutre. */
+.pcard.dup { border: 2px solid var(--dup); }
 .pcard-name { font-weight: 600; overflow-wrap: anywhere; }
 .pcard-kcal { font-size: .78rem; color: var(--text-muted); }
 /*

@@ -119,11 +119,13 @@
 
 /* ---------- Couleurs de plats ---------- */
 
-.dup-0 { background: var(--dup-0) !important; } .dup-1 { background: var(--dup-1) !important; }
-.dup-2 { background: var(--dup-2) !important; } .dup-3 { background: var(--dup-3) !important; }
-.dup-4 { background: var(--dup-4) !important; } .dup-5 { background: var(--dup-5) !important; }
-.dup-6 { background: var(--dup-6) !important; } .dup-7 { background: var(--dup-7) !important; }
-.dup-8 { background: var(--dup-8) !important; } .dup-9 { background: var(--dup-9) !important; }
+/* La couleur d'un plat répété est portée par --dup (bordure de la carte,
+   voir planning.css et mobile.css), pas par le fond, pour un rendu léger. */
+.dup-0 { --dup: var(--dup-0); } .dup-1 { --dup: var(--dup-1); }
+.dup-2 { --dup: var(--dup-2); } .dup-3 { --dup: var(--dup-3); }
+.dup-4 { --dup: var(--dup-4); } .dup-5 { --dup: var(--dup-5); }
+.dup-6 { --dup: var(--dup-6); } .dup-7 { --dup: var(--dup-7); }
+.dup-8 { --dup: var(--dup-8); } .dup-9 { --dup: var(--dup-9); }
 .dish-warn {
   background: var(--warn-bg) !important;
   outline: 2px dashed var(--warn-border);
