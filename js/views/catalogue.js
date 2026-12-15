@@ -16,7 +16,8 @@ import { openIngredientForm, openIngredientUsage } from './ingredient-form.js';
 import { openDishForm } from './dish-form.js';
 import { openDishDetail } from './dish-detail.js';
 import { openSimpleForm } from './simple-form.js';
-import { SLOT_BADGES } from './widgets.js';
+import { SLOT_BADGES, storeVars } from './widgets.js';
+import { actBtn } from './icons.js';
 
 const TABS = [
   ['ingredients', 'Ingrédients'], ['plats', 'Plats'], ['categories', 'Catégories'],
@@ -36,16 +37,21 @@ export function renderCatalogue(root, sub) {
   root.replaceChildren(el);
 }
 
-/** Barre d'outils commune : recherche (filtrage sans re-rendu) et bouton d'ajout. */
-function toolbar(tab, addLabel) {
+/**
+ * Barre d'outils commune : bouton d'ajout, et recherche (filtrage sans
+ * re-rendu) seulement pour les longues listes (ingrédients et plats).
+ */
+function toolbar(tab, addLabel, { search = false, note = '' } = {}) {
   return `<div class="cat-toolbar">
-      <input type="search" placeholder="Rechercher…" data-search value="${esc(searches[tab] || '')}">
+      ${search ? `<input type="search" placeholder="Rechercher…" data-search value="${esc(searches[tab] || '')}">` : ''}
       <button class="btn btn-primary" data-act="add">＋ ${esc(addLabel)}</button>
+      ${note ? `<span class="muted small">${esc(note)}</span>` : ''}
     </div>`;
 }
 
 function bindSearch(body, tab) {
   const input = body.querySelector('[data-search]');
+  if (!input) return;
   const apply = () => {
     const q = input.value.trim().toLocaleLowerCase('fr');
     searches[tab] = input.value;
@@ -57,8 +63,9 @@ function bindSearch(body, tab) {
   apply();
 }
 
-const cardActions = (acts) => `<span class="card-actions">${acts.map(([act, icon, title]) =>
-  `<button class="icon-btn" data-act="${act}" title="${title}" aria-label="${title}">${icon}</button>`).join('')}</span>`;
+/** Boutons d'action d'une carte : [type d'action, libellé, compteur facultatif]. */
+const cardActions = (acts) => `<span class="card-actions">${acts.map(([kind, title, count = '']) =>
+  actBtn(kind, title, { act: kind, count })).join('')}</span>`;
 
 /* ---------- Ingrédients ---------- */
 
@@ -66,18 +73,19 @@ function ingredients(body, tab) {
   const cats = C.mapById('categories');
   const stores = C.mapById('stores');
   const items = C.sorted('ingredients');
-  body.innerHTML = `${toolbar(tab, 'Ingrédient')}
+  body.innerHTML = `${toolbar(tab, 'Ingrédient', { search: true, note: 'Valeurs nutritionnelles pour 100 g' })}
     <div class="card-grid">${items.map((i) => {
       const store = stores.get(i.storeId);
       const used = C.dishesUsingIngredient(i.id).length;
       return `<div class="ccard" data-id="${esc(i.id)}" data-name="${esc(i.name)}">
-        <div class="ccard-name">${esc(i.name)}</div>
-        <div class="ccard-meta">${esc(i.unit)} · ${esc(cats.get(i.categoryId)?.name || '—')}
-          ${store ? `<span class="store-pill" style="--store:${esc(store.color)}">${esc(store.name)}</span>` : ''}</div>
-        <div class="ccard-kcal">${formatValue('kcal', kcalPer100(i))} kcal / 100 g</div>
+        <div class="ccard-name">${esc(i.name)} <span class="muted">(${esc(i.unit)})</span></div>
+        <div class="ccard-meta">
+          ${store ? `<span class="store-pill" style="${storeVars(store)}">${esc(store.name)}</span>` : ''}
+          <span>${esc(cats.get(i.categoryId)?.name || '—')}</span></div>
+        <div class="ccard-kcal">${formatValue('kcal', kcalPer100(i))} kcal</div>
         ${cardActions([
-          ['usage', `🍽<small>${used}</small>`, 'Plats utilisant cet ingrédient'],
-          ['copy', '⧉', 'Créer une copie'], ['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer'],
+          ['usage', 'Plats utilisant cet ingrédient', used],
+          ['copy', 'Créer une copie'], ['edit', 'Modifier'], ['delete', 'Supprimer'],
         ])}
       </div>`;
     }).join('') || '<p class="muted">Aucun ingrédient.</p>'}</div>`;
@@ -110,13 +118,13 @@ function ingredients(body, tab) {
 function dishes(body, tab) {
   const ingById = C.mapById('ingredients');
   const items = C.sorted('dishes');
-  body.innerHTML = `${toolbar(tab, 'Plat')}
+  body.innerHTML = `${toolbar(tab, 'Plat', { search: true })}
     <div class="card-grid">${items.map((d) => `<div class="ccard" data-id="${esc(d.id)}" data-name="${esc(d.name)}">
         <div class="ccard-name">${esc(d.name)}</div>
         <div class="ccard-meta">${SLOT_BADGES(d.slots)}
           ${d.portions > 1 ? `<span class="badge badge-portions">×${d.portions}</span>` : ''}</div>
         <div class="ccard-kcal">${formatValue('kcal', dishKcal(d, ingById))} kcal / portion · ${d.ingredients.length} ingrédient(s)</div>
-        ${cardActions([['view', '👁', 'Aperçu'], ['copy', '⧉', 'Créer une copie'], ['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+        ${cardActions([['view', 'Aperçu'], ['copy', 'Créer une copie'], ['edit', 'Modifier'], ['delete', 'Supprimer']])}
       </div>`).join('') || '<p class="muted">Aucun plat.</p>'}</div>`;
   bindSearch(body, tab);
   body.addEventListener('click', async (e) => {
@@ -146,7 +154,7 @@ function categories(body, tab) {
       return `<div class="ccard" data-id="${esc(c.id)}" data-name="${esc(c.name)}">
         <div class="ccard-name">${esc(c.name)}${isDefault ? ' <span class="badge">par défaut</span>' : ''}</div>
         <div class="ccard-meta">${C.categoryUsage(c.id)} utilisation(s)</div>
-        ${isDefault ? '' : cardActions([['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+        ${isDefault ? '' : cardActions([['edit', 'Modifier'], ['delete', 'Supprimer']])}
       </div>`;
     }).join('')}</div>`;
   bindSearch(body, tab);
@@ -186,11 +194,11 @@ function stores(body, tab) {
   const items = C.sorted('stores');
   body.innerHTML = `${toolbar(tab, 'Magasin')}
     <p class="muted small">La couleur d’un magasin sert à le repérer dans la liste de courses.</p>
-    <div class="card-grid compact">${items.map((s) => `<div class="ccard store-card" style="--store:${esc(s.color)}"
+    <div class="card-grid compact">${items.map((s) => `<div class="ccard store-card" style="${storeVars(s)}"
         data-id="${esc(s.id)}" data-name="${esc(s.name)}">
         <div class="ccard-name"><span class="store-dot"></span>${esc(s.name)}</div>
         <div class="ccard-meta">${C.storeUsage(s.id)} utilisation(s)</div>
-        ${cardActions([['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+        ${cardActions([['edit', 'Modifier'], ['delete', 'Supprimer']])}
       </div>`).join('') || '<p class="muted">Aucun magasin.</p>'}</div>`;
   bindSearch(body, tab);
   const form = (store) => openSimpleForm({
@@ -235,7 +243,7 @@ function units(body, tab) {
       <div class="card-grid compact">${groups[t.key].map((u) => `<div class="ccard" data-id="${esc(u.id)}" data-name="${esc(u.name)}">
           <div class="ccard-name">${esc(u.name)}</div>
           <div class="ccard-meta">${C.unitUsage(u.name)} utilisation(s)</div>
-          ${cardActions([['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+          ${cardActions([['edit', 'Modifier'], ['delete', 'Supprimer']])}
         </div>`).join('') || '<p class="muted small">Aucune unité.</p>'}</div>`).join('')}`;
   bindSearch(body, tab);
   const form = (unit) => openSimpleForm({

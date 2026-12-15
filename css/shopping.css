@@ -31,12 +31,13 @@
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--store, var(--border));
-  background: color-mix(in srgb, var(--store, var(--surface-2)) 30%, var(--surface));
+  background: var(--store, var(--surface-2));
   border-radius: 999px;
   padding: 0 4px 0 0;
 }
-.fav .icon-btn { min-width: 22px; height: 22px; font-size: .75rem; opacity: .5; }
-.fav:hover .icon-btn { opacity: 1; }
+.fav .fav-add, .fav .fav-add small { color: var(--store-text, var(--text)); }
+.fav .act-btn { opacity: .6; margin-left: 2px; }
+.fav:hover .act-btn { opacity: 1; }
 .fav-add { border: 0; background: none; font: inherit; color: var(--text); padding: 5px 4px 5px 10px; cursor: pointer; }
 .fav-add small { color: var(--text-muted); margin-left: 4px; }
 
@@ -57,8 +58,10 @@
   margin: -12px -14px 8px;
   padding: 10px 14px;
   border-radius: 6px 14px 0 0;
-  background: color-mix(in srgb, var(--store, var(--surface-2)) 30%, var(--surface));
+  background: var(--store, var(--surface-2));
+  color: var(--store-text, var(--text));
 }
+.store-title .store-dot { background: var(--store-text, var(--surface-3)); opacity: .5; }
 .cat-group + .cat-group { margin-top: 10px; }
 .cat-title {
   font-size: .8rem;

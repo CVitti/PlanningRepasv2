@@ -91,6 +91,7 @@
 
 .badge {
   display: inline-block;
+  color: var(--badge-text) !important;
   padding: 1px 7px;
   border-radius: 999px;
   font-size: .72rem;
@@ -102,9 +103,8 @@
 .badge-pdj { background: var(--pdj); }
 .badge-midi { background: var(--midi); }
 .badge-soir { background: var(--soir); }
-.badge-portions { background: var(--accent-soft); color: var(--accent-strong); }
-.badge-placed { background: var(--placed); color: #10301c; }
-[data-theme="dark"] .badge-placed { color: #e6f6ec; }
+.badge-portions { background: var(--accent); }
+.badge-placed { background: var(--placed); }
 
 .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
 
@@ -122,16 +122,45 @@
 }
 
 /* ---------- Tableau nutritionnel ---------- */
+/* Colonnes séparées par des traits, lignes alternées, en-tête et total sur
+   fond teinté, colonne des ingrédients figée lors du défilement horizontal. */
 
-.table-scroll { overflow-x: auto; margin-bottom: 12px; }
-table.nutri { border-collapse: collapse; width: 100%; font-size: .85rem; }
-.nutri th, .nutri td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-.nutri thead th { font-weight: 600; color: var(--text-muted); vertical-align: bottom; }
-.nutri thead th small { display: block; font-weight: 400; font-size: .7rem; }
+.table-scroll { overflow-x: auto; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; }
+table.nutri { border-collapse: collapse; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.nutri th, .nutri td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+.nutri tr > :first-child { border-left: 0; }
+.nutri thead th {
+  background: var(--surface-3);
+  font-weight: 700;
+  color: var(--text);
+  vertical-align: bottom;
+  text-align: center;
+}
+.nutri thead th small { display: block; font-weight: 400; font-size: .7rem; color: var(--text-muted); }
+.nutri tbody tr:nth-child(even) > * { background: var(--surface-2); }
+.nutri tbody tr:hover > * { background: var(--accent-soft); }
 .nutri th[scope="row"], .nutri thead th:first-child { text-align: left; white-space: normal; }
+.nutri th[scope="row"] { font-weight: 600; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.nutri thead th:first-child { position: sticky; left: 0; z-index: 2; }
+/* Trait plus marqué entre la quantité et les valeurs nutritionnelles. */
+.nutri tr > :nth-child(2) { border-right: 2px solid var(--text-muted); }
 .nutri td.qty { text-align: left; white-space: normal; min-width: 90px; }
-.nutri tfoot th, .nutri tfoot td { font-weight: 700; border-bottom: 0; background: var(--surface-2); }
-.remaining { display: block; color: var(--accent-strong); font-size: .78rem; }
+/* Énergie mise en avant. */
+.nutri tr > :nth-child(3) { font-weight: 600; }
+.nutri tfoot th, .nutri tfoot td {
+  font-weight: 700;
+  border-bottom: 0;
+  border-top: 2px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.remaining { display: block; color: var(--accent-strong); font-size: .78rem; font-weight: 600; }
 
 /* ---------- Recette ---------- */
 
@@ -143,7 +172,7 @@ ol.recipe li { padding: 6px 10px; background: var(--surface-2); border-radius: 8
 
 .qty-ctl { display: inline-flex; align-items: center; gap: 2px; }
 .qty-ctl input { width: 72px; text-align: center; padding: 4px 6px; }
-.qty-ctl .icon-btn { border: 1px solid var(--border); font-weight: 700; }
+
 
 .compo-row {
   display: grid;
@@ -160,11 +189,13 @@ ol.recipe li { padding: 6px 10px; background: var(--surface-2); border-radius: 8
 /* Magasins */
 .store-pill {
   display: inline-block;
-  padding: 0 8px;
+  padding: 1px 9px;
   border-radius: 999px;
-  font-size: .75rem;
-  background: color-mix(in srgb, var(--store) 45%, var(--surface));
-  border: 1px solid var(--store);
+  font-size: .78rem;
+  font-weight: 600;
+  /* Couleur du magasin pleine et texte contrasté calculé (storeVars). */
+  background: var(--store);
+  color: var(--store-text, #1c1c1c);
 }
 .store-dot {
   display: inline-block;
@@ -177,3 +208,42 @@ ol.recipe li { padding: 6px 10px; background: var(--surface-2); border-radius: 8
 }
 .color-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+
+/* ---------- Boutons d'action (icônes) ----------
+   Même forme pour toutes les actions ; la couleur dépend du type
+   (aperçu, modification, suppression, verrou, copie, courses, favori). */
+
+.act-btn {
+  --k: var(--act-neutral);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--k) 45%, var(--border));
+  background: color-mix(in srgb, var(--k) 12%, var(--surface));
+  color: var(--k);
+  font: inherit;
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.act-btn:hover { background: color-mix(in srgb, var(--k) 26%, var(--surface)); border-color: var(--k); }
+.act-btn:focus-visible { outline: 2px solid var(--k); outline-offset: 1px; }
+.act-btn .ico { width: 16px; height: 16px; flex: none; }
+.act-btn small { font-size: .75rem; font-weight: 700; }
+.act-btn.act-sm { min-width: 24px; height: 24px; padding: 0 4px; }
+.act-btn.act-sm .ico { width: 13px; height: 13px; }
+.act-view { --k: var(--act-view); }
+.act-edit { --k: var(--act-edit); }
+.act-delete { --k: var(--act-delete); }
+.act-lock { --k: var(--act-lock); }
+.act-copy { --k: var(--act-copy); }
+.act-shop { --k: var(--act-shop); }
+.act-fav { --k: var(--act-fav); }
+.act-neutral { --k: var(--act-neutral); }
+.btn .ico { width: 16px; height: 16px; }
+.equiv-row { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.equiv-row input { width: 120px; }
