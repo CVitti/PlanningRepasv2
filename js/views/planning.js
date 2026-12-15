@@ -149,8 +149,9 @@ function slotCell(ctx, day, slot) {
       </div>`;
   } else if (cell?.free) {
     inner = `<div class="pcard free" ${locked ? '' : 'draggable="true"'} data-drag="cell">
+        <span class="free-kicker">Repas libre</span>
         <span class="pcard-name free-text ${cell.note ? '' : 'placeholder'}" data-act="edit-note"
-          title="Cliquer pour modifier la note">${esc(cell.note || 'Repas libre')}</span>
+          title="Cliquer pour modifier la note">${esc(cell.note || 'Ajouter une note…')}</span>
         <span class="pcard-actions">
           ${actBtn('shop', 'Ajouter à la liste de courses', { act: 'free-shop' })}
           ${locked ? '' : actBtn('remove', 'Retirer du créneau', { act: 'remove' })}
@@ -298,7 +299,7 @@ function editNote(span, key, slot) {
   const input = document.createElement('input');
   input.className = 'note-input';
   input.value = cell?.note || '';
-  input.placeholder = 'Repas libre';
+  input.placeholder = 'Note (facultative)';
   input.maxLength = 80;
   span.replaceWith(input);
   input.focus();
