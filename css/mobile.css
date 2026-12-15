@@ -14,7 +14,7 @@
   padding: 12px;
   scroll-margin-top: 70px;
 }
-.mday.today { border: 2px solid var(--accent); background: var(--today); }
+.mday.today { border: 2px solid var(--accent); }
 .mday h3 { margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
 .mslot {
   display: flex;
@@ -26,6 +26,12 @@
 }
 .mslot + .mslot { margin-top: 6px; }
 .mslot.passed { filter: var(--passed-filter); opacity: var(--passed-opacity); }
+/* Prochain repas à venir : seul créneau sur le fond du jour en cours. */
+.mslot.next:not(.dish-warn) { background: var(--today); }
+/* Plat répété : bordure de sa couleur, assombrie une fois la portion passée. */
+.mslot.dup { border: 2px solid var(--dup); }
+.mslot.passed.dup { filter: none; opacity: 1; border-color: color-mix(in srgb, var(--dup), var(--dup-past-mix)); }
+.mslot.passed.dup > * { opacity: .55; }
 .mslot-label { width: 76px; flex: none; font-size: .8rem; color: var(--text-muted); font-weight: 600; }
 .mslot-dish { flex: 1; font-weight: 500; }
 .mslot-go { color: var(--text-muted); font-size: 1.2rem; }

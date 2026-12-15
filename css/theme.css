@@ -29,13 +29,15 @@
   --off-bg: repeating-linear-gradient(45deg, #ecebe7 0 8px, #f4f3ef 8px 16px);
   --passed-filter: grayscale(1);
   --passed-opacity: .45;
-  --today: #e2ebf8;
+  --today: #d6e5fa;
   --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .05);
   --shadow-lg: 0 10px 40px rgba(0, 0, 0, .18);
 
-  /* Couleurs partagées par les plats placés plusieurs fois. */
-  --dup-0: #ffd9d9; --dup-1: #d6e9ff; --dup-2: #dcf3d3; --dup-3: #fff0c4; --dup-4: #e8dbff;
-  --dup-5: #ffdcef; --dup-6: #d2f2ee; --dup-7: #ffe4cc; --dup-8: #dfe4ff; --dup-9: #eef4c8;
+  /* Couleurs des plats placés plusieurs fois (bordure des cartes). */
+  --dup-0: #e06666; --dup-1: #4a8fe0; --dup-2: #4caf50; --dup-3: #d9a800; --dup-4: #8e6ad8;
+  --dup-5: #d6559c; --dup-6: #1fa69a; --dup-7: #e98a2f; --dup-8: #5c6fe0; --dup-9: #93a81a;
+  /* Portion déjà passée : même teinte, assombrie. */
+  --dup-past-mix: #000 45%;
 
   /* Badges : fond pastel et texte foncé de la même teinte. */
   --b-neutral-bg: #e4e1da; --b-neutral-fg: #3d3a35;
@@ -81,13 +83,14 @@
   --off-bg: repeating-linear-gradient(45deg, #202227 0 8px, #2a2d34 8px 16px);
   --passed-filter: grayscale(1);
   --passed-opacity: .4;
-  --today: #223652;
+  --today: #29446f;
   --shadow: 0 1px 2px rgba(0, 0, 0, .45);
   --shadow-lg: 0 10px 40px rgba(0, 0, 0, .6);
 
-  /* Plats répétés : teintes plus franches, texte clair lisible dessus. */
-  --dup-0: #7a3e3e; --dup-1: #2f5a8c; --dup-2: #3f6e38; --dup-3: #75621f; --dup-4: #5b4793;
-  --dup-5: #823f68; --dup-6: #236d66; --dup-7: #85552a; --dup-8: #3e4f91; --dup-9: #5f6b22;
+  /* Plats répétés : teintes vives pour ressortir sur les cartes sombres. */
+  --dup-0: #ff8f8f; --dup-1: #7fb3ff; --dup-2: #7fd27a; --dup-3: #f5cf4a; --dup-4: #b39bff;
+  --dup-5: #ff8fcb; --dup-6: #5fd6c9; --dup-7: #ffb06b; --dup-8: #95a4ff; --dup-9: #cbe05a;
+  --dup-past-mix: #000 55%;
 
   /* Badges : fond vif et texte très foncé, lisibles sur les cartes sombres
      comme sur les cartes teintées. */
