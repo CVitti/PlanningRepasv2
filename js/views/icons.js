@@ -22,6 +22,7 @@ const PATHS = {
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
   list: '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  week: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2M15 17h2"/>',
   minus: '<path d="M5 12h14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
 };
@@ -42,6 +43,7 @@ const KINDS = {
   lock: ['lock', 'lock'],
   unlock: ['unlock', 'lock'],
   copy: ['copy', 'copy'],
+  fill: ['week', 'copy'],
   shop: ['cart', 'shop'],
   fav: ['star', 'fav'],
   close: ['x', 'neutral'],

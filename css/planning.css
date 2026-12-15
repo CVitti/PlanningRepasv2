@@ -89,7 +89,7 @@
 .slot.next { background: var(--today); }
 /* La carte d'un plat (hors portions manquantes) laisse voir ce fond, sinon
    seul le pourtour de la case serait coloré. */
-.slot.next > .pcard:not(.free):not(.dish-warn) { background: transparent; }
+.slot.next > .pcard:not(.dish-warn) { background: transparent; }
 /*
  * Créneau dépassé : son contenu est grisé et estompé, mais pas le bouton de
  * verrou, pour qu'il reste lisible. Le survol le ravive pour pouvoir agir.
@@ -144,13 +144,15 @@
 .pcard-name { font-weight: 600; overflow-wrap: anywhere; }
 .pcard-kcal { font-size: .78rem; color: var(--text-muted); }
 /*
- * Repas libre : teinte et bordure pointillée propres (couleur --free), plus
- * une mention « Repas libre », pour ne pas le confondre avec un plat.
+ * Repas libre : bordure pointillée de sa couleur (--free) et mention
+ * « Repas libre », sans fond. Un clic sur la carte édite la note.
  */
 .pcard.free {
-  background: var(--free-bg);
+  background: transparent;
   border: 2px dashed var(--free);
+  cursor: pointer;
 }
+.pcard.free[draggable="true"]:active { cursor: grabbing; }
 .free-kicker {
   font-size: .7rem;
   font-weight: 700;
@@ -158,8 +160,7 @@
   letter-spacing: .05em;
   color: var(--free);
 }
-.free-text { cursor: text; }
-.free-text.placeholder { font-style: italic; font-weight: 500; color: var(--text-muted); }
+.free-text:empty { display: none; }
 .note-input { width: 100%; }
 
 /* Actions au survol : aperçu, retrait, ajout aux courses. */

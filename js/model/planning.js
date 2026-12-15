@@ -82,6 +82,24 @@ export function moveCell(from, to) {
   Storage.set('planning', p);
 }
 
+/**
+ * Petits-déjeuners de la semaine qui peuvent recevoir un plat : dans la
+ * fenêtre, sans verrou, et acceptés par « keep » (la vue écarte ainsi les
+ * créneaux déjà passés). Renvoie [{ key, slot, cell }].
+ */
+export function breakfastTargets(week, keep = () => true) {
+  return weekSlots(week)
+    .filter((s) => s.slot === 'pdj' && s.inWindow && !getCell(s.key, s.slot)?.locked && keep(s))
+    .map((s) => ({ key: s.key, slot: s.slot, cell: getCell(s.key, s.slot) }));
+}
+
+/** Place un plat sur plusieurs créneaux en une seule écriture (une seule sauvegarde). */
+export function placeDishOn(targets, dishId) {
+  const p = Storage.get('planning');
+  for (const t of targets) writeCell(p, t.key, t.slot, { dish: dishId });
+  Storage.set('planning', p);
+}
+
 /** Vide les créneaux non verrouillés de la semaine. */
 export function clearWeek(week) {
   const p = Storage.get('planning');
