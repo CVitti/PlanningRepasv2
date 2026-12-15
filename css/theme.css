@@ -1,0 +1,69 @@
+/*
+ * theme.css — Variables de couleurs des thèmes clair et sombre.
+ * Accents pastel ; le thème actif est porté par <html data-theme="…">.
+ */
+
+:root,
+[data-theme="light"] {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface-2: #f1efea;
+  --surface-3: #e8e5de;
+  --border: #e1ddd4;
+  --text: #2c2b29;
+  --text-muted: #77736b;
+  --accent: #a9c8f0;
+  --accent-strong: #3f6fa6;
+  --accent-soft: #e6effb;
+  --success: #7fbf95;
+  --error: #e39191;
+  --error-strong: #b23b3b;
+  --info: #a9c8f0;
+  --warn-bg: #ffe6bf;
+  --warn-border: #e19a2b;
+  --placed: #8fcfa6;
+  --off-bg: repeating-linear-gradient(45deg, #ecebe7 0 8px, #f4f3ef 8px 16px);
+  --passed-filter: brightness(0.93) saturate(0.85);
+  --today: #fff6d8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .05);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, .18);
+
+  /* Couleurs partagées par les plats placés plusieurs fois. */
+  --dup-0: #ffd9d9; --dup-1: #d6e9ff; --dup-2: #dcf3d3; --dup-3: #fff0c4; --dup-4: #e8dbff;
+  --dup-5: #ffdcef; --dup-6: #d2f2ee; --dup-7: #ffe4cc; --dup-8: #dfe4ff; --dup-9: #eef4c8;
+
+  /* Badges de créneau. */
+  --pdj: #f3e09b; --midi: #b8e0a8; --soir: #c3b5ef;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #17181b;
+  --surface: #212226;
+  --surface-2: #292b30;
+  --surface-3: #33353b;
+  --border: #393b42;
+  --text: #e9e7e2;
+  --text-muted: #9c998f;
+  --accent: #8fb4e3;
+  --accent-strong: #b6d1f2;
+  --accent-soft: #263446;
+  --success: #6ea883;
+  --error: #c97575;
+  --error-strong: #f0a0a0;
+  --info: #8fb4e3;
+  --warn-bg: #4a3a1c;
+  --warn-border: #e0a64a;
+  --placed: #5f9f78;
+  --off-bg: repeating-linear-gradient(45deg, #1d1e21 0 8px, #222327 8px 16px);
+  --passed-filter: brightness(0.78) saturate(0.8);
+  --today: #2f2b1c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, .55);
+
+  --dup-0: #4d3434; --dup-1: #2e4157; --dup-2: #334a30; --dup-3: #4b4429; --dup-4: #3e3556;
+  --dup-5: #4d3243; --dup-6: #2a4844; --dup-7: #4d3b2b; --dup-8: #323a58; --dup-9: #42482a;
+
+  --pdj: #6b5f2e; --midi: #3f6038; --soir: #4c426e;
+  color-scheme: dark;
+}

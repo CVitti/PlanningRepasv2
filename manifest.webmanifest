@@ -1,0 +1,16 @@
+{
+  "name": "Planning repas",
+  "short_name": "Repas",
+  "description": "Planning hebdomadaire des repas et liste de courses.",
+  "start_url": "./#/planning",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f3",
+  "theme_color": "#a9c8f0",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

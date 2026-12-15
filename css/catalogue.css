@@ -1,0 +1,52 @@
+/*
+ * catalogue.css — Onglets du catalogue et cartes d'éléments.
+ */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.tab {
+  padding: 10px 16px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent-strong); border-bottom-color: var(--accent); }
+
+.cat-toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
+.cat-toolbar input[type="search"] { width: min(360px, 100%); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+.card-grid.compact { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.ccard {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 86px;
+}
+.ccard-name { font-weight: 600; }
+.ccard-meta { font-size: .82rem; color: var(--text-muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ccard-kcal { font-size: .82rem; }
+.card-actions { top: 6px; bottom: auto; }
+.store-card { border-left: 6px solid var(--store); }
+.group-title { margin: 18px 0 8px; color: var(--text-muted); text-transform: uppercase; font-size: .8rem; letter-spacing: .05em; }
+
+.nutri-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.form-grid details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  index.html — Page unique de l'application « Planning repas ».
+  Tout le contenu est construit par js/main.js (modules JavaScript natifs,
+  sans build) ; les chemins sont relatifs pour fonctionner sur GitHub Pages.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planning repas</title>
+  <meta name="description" content="Planning hebdomadaire des repas et liste de courses.">
+  <meta name="theme-color" content="#a9c8f0">
+  <!-- Raccourci sur l'écran d'accueil du téléphone (Android et iPhone). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Repas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script>
+    // Thème appliqué avant le premier affichage pour éviter un flash clair.
+    (function () {
+      var c = localStorage.getItem('planningRepas.theme') || 'auto';
+      var dark = c === 'dark' || (c === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/setup.css">
+  <link rel="stylesheet" href="css/planning.css">
+  <link rel="stylesheet" href="css/dish-form.css">
+  <link rel="stylesheet" href="css/catalogue.css">
+  <link rel="stylesheet" href="css/shopping.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="app"><div class="setup"><p class="muted">Chargement…</p></div></div>
+  <div id="toasts" aria-live="polite"></div>
+  <footer class="app-footer">v<span id="version"></span></footer>
+  <noscript>Cette application nécessite JavaScript.</noscript>
+</body>
+</html>
