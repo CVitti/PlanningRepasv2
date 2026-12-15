@@ -15,7 +15,7 @@ import { mountSyncIndicator } from './core/sync-indicator.js';
 import { initTheme, toggleTheme } from './core/theme.js';
 import { openModal } from './core/modal.js';
 import { toastInfo, toastError } from './core/toast.js';
-import { parseDocument, parseRemote } from './model/document.js';
+import { parseDocument } from './model/document.js';
 import { sampleDocument } from './model/sample-data.js';
 import { oldestKeptKey } from './model/week.js';
 import { purgeBefore } from './model/planning.js';
@@ -103,11 +103,16 @@ async function startApp() {
   const doc = parsed.isEmpty ? sampleDocument() : parsed.doc;
   Storage.init({
     doc,
-    updatedAt: remote.updatedAt,
     id: gistId,
-    parse: parseRemote,
+    // Gist encore vide : null (révision 0) ; fichier illisible : erreur.
+    parse: (raw) => parseDocument(raw).doc,
     conflict: showConflict,
     refreshed: () => toastInfo('Données mises à jour depuis un autre appareil.'),
+    // Erreur GitHub (réseau, token…) : on peut réessayer. Fichier distant
+    // illisible : la sauvegarde est bloquée pour ne pas l'écraser.
+    error: (err) => toastError(err.kind
+      ? `Sauvegarde impossible (${err.message}) Clique sur « ⚠ Erreur sync » pour réessayer.`
+      : `Sauvegarde bloquée : ${err.message}`),
   });
   if (parsed.isEmpty) {
     Storage.touch();

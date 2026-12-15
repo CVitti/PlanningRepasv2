@@ -49,13 +49,6 @@ export function parseDocument(raw) {
   return { doc: normalize(obj), isEmpty: false };
 }
 
-/** Variante pour un contenu distant relu en cours d'utilisation (conflit, rafraîchissement). */
-export function parseRemote(raw) {
-  const { doc } = parseDocument(raw);
-  if (!doc) throw new DocumentError('Le Gist distant est vide.');
-  return doc;
-}
-
 /**
  * Vérifie la structure et complète les champs manquants. Lève une erreur si
  * le contenu n'est pas reconnu.
