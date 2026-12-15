@@ -1,0 +1,148 @@
+/*
+ * ingredient-form.js — Formulaire d'ingrédient (ajout, modification, copie)
+ * et fenêtre « plats utilisant cet ingrédient » (modification des quantités).
+ *
+ * Champ nutritionnel vide = valeur inconnue (affichée « — ») ; 0 est une
+ * vraie valeur. L'équivalent en grammes est masqué pour g et kg.
+ */
+
+import { esc, html, $, $$, parseNum, fmtNum } from '../core/dom.js';
+import { openModal } from '../core/modal.js';
+import { newId } from '../core/ids.js';
+import { toastError, toastSuccess } from '../core/toast.js';
+import { Storage } from '../core/storage.js';
+import { NUTRIENTS } from '../model/defaults.js';
+import { defaultCategoryId, dishesUsingIngredient, isDuplicate, upsert } from '../model/catalog.js';
+import { unitOptions, categoryOptions, storeOptions, qtyControl, stepQty } from './widgets.js';
+
+const NATIVE_GRAMS = ['g', 'kg'];
+
+export function openIngredientForm(ing = null, { copy = false } = {}) {
+  const draft = ing ? structuredClone(ing) : {
+    id: newId(), name: '', unit: 'g', categoryId: defaultCategoryId(), storeId: null,
+    gramsPerUnit: null, nutrition: null,
+  };
+  if (copy) {
+    draft.id = newId();
+    draft.name = `${ing.name} (copie)`;
+  }
+  const isNew = !ing || copy;
+  const n = draft.nutrition || {};
+  const val = (v) => (v == null ? '' : fmtNum(v, 3));
+
+  const body = html(`<form class="form form-grid" autocomplete="off">
+      <label>Nom <input name="name" value="${esc(draft.name)}" required></label>
+      <label>Unité <select name="unit">${unitOptions(draft.unit)}</select></label>
+      <label>Catégorie <select name="categoryId">${categoryOptions(draft.categoryId)}</select></label>
+      <label>Magasin <select name="storeId">${storeOptions(draft.storeId)}</select></label>
+      <label class="grams-field">Équivalent en grammes pour 1 <span data-unit-label>${esc(draft.unit)}</span>
+        <input name="gramsPerUnit" inputmode="decimal" value="${val(draft.gramsPerUnit)}" placeholder="inconnu">
+      </label>
+      <details class="span-2" ${draft.nutrition ? 'open' : ''}>
+        <summary>Valeurs nutritionnelles</summary>
+        <p class="muted small">Un champ vide signifie « inconnu » ; 0 est une vraie valeur.</p>
+        <div class="nutri-fields">
+          <label>Pour (g) <input name="per" inputmode="decimal" value="${val(n.per ?? 100)}"></label>
+          ${NUTRIENTS.map((x) => `<label>${esc(x.label)} (${x.unit})
+            <input name="n-${x.key}" inputmode="decimal" value="${val(n[x.key])}"></label>`).join('')}
+        </div>
+      </details>
+    </form>`);
+
+  const unitSel = $('[name=unit]', body);
+  const syncUnit = () => {
+    $('.grams-field', body).hidden = NATIVE_GRAMS.includes(unitSel.value);
+    $('[data-unit-label]', body).textContent = unitSel.value;
+  };
+  unitSel.addEventListener('change', syncUnit);
+  syncUnit();
+
+  const save = () => {
+    const get = (name) => $(`[name="${name}"]`, body).value;
+    const name = get('name').trim();
+    if (!name) { toastError('Le nom est obligatoire.'); return false; }
+    if (isDuplicate('ingredients', name, draft.id)) { toastError('Un ingrédient porte déjà ce nom.'); return false; }
+    const unit = get('unit');
+    const grams = NATIVE_GRAMS.includes(unit) ? null : parseNum(get('gramsPerUnit'));
+    if (Number.isNaN(grams) || grams < 0) { toastError('Équivalent en grammes invalide.'); return false; }
+
+    const nutrition = { per: parseNum(get('per')) };
+    let anyValue = false;
+    for (const x of NUTRIENTS) {
+      const v = parseNum(get(`n-${x.key}`));
+      if (Number.isNaN(v) || v < 0) { toastError(`Valeur invalide : ${x.label}.`); return false; }
+      nutrition[x.key] = v;
+      if (v != null) anyValue = true;
+    }
+    if (!(nutrition.per > 0)) nutrition.per = 100;
+
+    upsert('ingredients', {
+      ...draft,
+      name,
+      unit,
+      categoryId: get('categoryId') || defaultCategoryId(), // « Autres » par défaut
+      storeId: get('storeId') || null,
+      gramsPerUnit: grams,
+      nutrition: anyValue ? nutrition : null,
+    });
+    toastSuccess(isNew ? 'Ingrédient créé.' : 'Ingrédient modifié.');
+    return true;
+  };
+
+  openModal({
+    title: isNew ? (copy ? 'Copie d’ingrédient' : 'Nouvel ingrédient') : `Modifier « ${ing.name} »`,
+    body,
+    size: 'wide',
+    actions: [{ label: 'Annuler' }, { label: 'Enregistrer', kind: 'primary', onClick: save }],
+  });
+  body.addEventListener('submit', (e) => e.preventDefault());
+}
+
+/** Liste des plats contenant l'ingrédient, avec modification de la quantité. */
+export function openIngredientUsage(ing) {
+  const dishes = dishesUsingIngredient(ing.id);
+  const qtys = new Map(dishes.map((d) => [d.id, d.ingredients.find((x) => x.id === ing.id).qty]));
+  const body = html(`<div class="usage">
+      ${dishes.length ? dishes.map((d) => `<div class="compo-row" data-id="${esc(d.id)}">
+          <span class="compo-name">${esc(d.name)}</span>
+          ${qtyControl(qtys.get(d.id), 'data-qty aria-label="Quantité par portion"')}
+          <span class="compo-unit">${esc(ing.unit)} / portion</span>
+        </div>`).join('') : '<p class="muted">Cet ingrédient n’est utilisé dans aucun plat.</p>'}
+    </div>`);
+
+  body.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-step]');
+    if (!b) return;
+    const row = b.closest('.compo-row');
+    const q = stepQty(qtys.get(row.dataset.id), Number(b.dataset.step));
+    qtys.set(row.dataset.id, q);
+    $('[data-qty]', row).value = fmtNum(q, 3);
+  });
+  body.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-qty]')) return;
+    const v = parseNum(e.target.value);
+    qtys.set(e.target.closest('.compo-row').dataset.id, v);
+    e.target.classList.toggle('invalid', !(v > 0));
+  });
+
+  const save = () => {
+    if ([...qtys.values()].some((q) => !(q > 0))) { toastError('Une quantité est invalide.'); return false; }
+    const all = Storage.get('dishes');
+    for (const d of all) {
+      const item = qtys.has(d.id) && d.ingredients.find((x) => x.id === ing.id);
+      if (item) item.qty = qtys.get(d.id);
+    }
+    Storage.set('dishes', all);
+    toastSuccess('Quantités mises à jour.');
+    return true;
+  };
+
+  openModal({
+    title: `Plats contenant « ${ing.name} »`,
+    body,
+    actions: dishes.length
+      ? [{ label: 'Annuler' }, { label: 'Enregistrer', kind: 'primary', onClick: save }]
+      : [{ label: 'Fermer' }],
+  });
+  $$('input', body)[0]?.blur();
+}

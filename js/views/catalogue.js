@@ -1,0 +1,274 @@
+/*
+ * catalogue.js — Catalogue en cinq onglets : Ingrédients, Plats, Catégories,
+ * Magasins, Unités. Les listes sont triées selon l'ordre alphabétique
+ * français ; les doublons de nom sont refusés (casse ignorée), sauf pour
+ * les plats.
+ */
+
+import { esc, html, $$ } from '../core/dom.js';
+import { newId } from '../core/ids.js';
+import { confirmDialog } from '../core/modal.js';
+import { toastError, toastSuccess } from '../core/toast.js';
+import { UNIT_TYPES, STORE_COLORS } from '../model/defaults.js';
+import { kcalPer100, dishKcal, formatValue } from '../model/nutrition.js';
+import * as C from '../model/catalog.js';
+import { openIngredientForm, openIngredientUsage } from './ingredient-form.js';
+import { openDishForm } from './dish-form.js';
+import { openDishDetail } from './dish-detail.js';
+import { openSimpleForm } from './simple-form.js';
+import { SLOT_BADGES } from './widgets.js';
+
+const TABS = [
+  ['ingredients', 'Ingrédients'], ['plats', 'Plats'], ['categories', 'Catégories'],
+  ['magasins', 'Magasins'], ['unites', 'Unités'],
+];
+const searches = {};
+
+export function renderCatalogue(root, sub) {
+  const tab = TABS.some(([k]) => k === sub) ? sub : 'ingredients';
+  const el = html(`<div class="catalogue">
+      <nav class="tabs">${TABS.map(([k, l]) =>
+        `<a href="#/catalogue/${k}" class="tab ${k === tab ? 'active' : ''}">${l}</a>`).join('')}</nav>
+      <div class="tab-body"></div>
+    </div>`);
+  const body = el.querySelector('.tab-body');
+  ({ ingredients, plats: dishes, categories, magasins: stores, unites: units })[tab](body, tab);
+  root.replaceChildren(el);
+}
+
+/** Barre d'outils commune : recherche (filtrage sans re-rendu) et bouton d'ajout. */
+function toolbar(tab, addLabel) {
+  return `<div class="cat-toolbar">
+      <input type="search" placeholder="Rechercher…" data-search value="${esc(searches[tab] || '')}">
+      <button class="btn btn-primary" data-act="add">＋ ${esc(addLabel)}</button>
+    </div>`;
+}
+
+function bindSearch(body, tab) {
+  const input = body.querySelector('[data-search]');
+  const apply = () => {
+    const q = input.value.trim().toLocaleLowerCase('fr');
+    searches[tab] = input.value;
+    for (const card of $$('[data-name]', body)) {
+      card.hidden = !!q && !card.dataset.name.toLocaleLowerCase('fr').includes(q);
+    }
+  };
+  input.addEventListener('input', apply);
+  apply();
+}
+
+const cardActions = (acts) => `<span class="card-actions">${acts.map(([act, icon, title]) =>
+  `<button class="icon-btn" data-act="${act}" title="${title}" aria-label="${title}">${icon}</button>`).join('')}</span>`;
+
+/* ---------- Ingrédients ---------- */
+
+function ingredients(body, tab) {
+  const cats = C.mapById('categories');
+  const stores = C.mapById('stores');
+  const items = C.sorted('ingredients');
+  body.innerHTML = `${toolbar(tab, 'Ingrédient')}
+    <div class="card-grid">${items.map((i) => {
+      const store = stores.get(i.storeId);
+      const used = C.dishesUsingIngredient(i.id).length;
+      return `<div class="ccard" data-id="${esc(i.id)}" data-name="${esc(i.name)}">
+        <div class="ccard-name">${esc(i.name)}</div>
+        <div class="ccard-meta">${esc(i.unit)} · ${esc(cats.get(i.categoryId)?.name || '—')}
+          ${store ? `<span class="store-pill" style="--store:${esc(store.color)}">${esc(store.name)}</span>` : ''}</div>
+        <div class="ccard-kcal">${formatValue('kcal', kcalPer100(i))} kcal / 100 g</div>
+        ${cardActions([
+          ['usage', `🍽<small>${used}</small>`, 'Plats utilisant cet ingrédient'],
+          ['copy', '⧉', 'Créer une copie'], ['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer'],
+        ])}
+      </div>`;
+    }).join('') || '<p class="muted">Aucun ingrédient.</p>'}</div>`;
+  bindSearch(body, tab);
+  body.addEventListener('click', async (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'add') return openIngredientForm(null);
+    const ing = C.findById('ingredients', e.target.closest('[data-id]').dataset.id);
+    if (act === 'edit') openIngredientForm(ing);
+    if (act === 'copy') openIngredientForm(ing, { copy: true });
+    if (act === 'usage') openIngredientUsage(ing);
+    if (act === 'delete') {
+      const used = C.dishesUsingIngredient(ing.id);
+      if (used.length) {
+        toastError(`Suppression impossible : utilisé dans ${used.length} plat(s) (${used.map((d) => d.name).join(', ')}).`);
+        return;
+      }
+      if (await confirmDialog(`Supprimer l’ingrédient « ${ing.name} » ?`, { okLabel: 'Supprimer', danger: true })) {
+        C.remove('ingredients', ing.id);
+        toastSuccess('Ingrédient supprimé.');
+      }
+    }
+    return undefined;
+  });
+}
+
+/* ---------- Plats ---------- */
+
+function dishes(body, tab) {
+  const ingById = C.mapById('ingredients');
+  const items = C.sorted('dishes');
+  body.innerHTML = `${toolbar(tab, 'Plat')}
+    <div class="card-grid">${items.map((d) => `<div class="ccard" data-id="${esc(d.id)}" data-name="${esc(d.name)}">
+        <div class="ccard-name">${esc(d.name)}</div>
+        <div class="ccard-meta">${SLOT_BADGES(d.slots)}
+          ${d.portions > 1 ? `<span class="badge badge-portions">×${d.portions}</span>` : ''}</div>
+        <div class="ccard-kcal">${formatValue('kcal', dishKcal(d, ingById))} kcal / portion · ${d.ingredients.length} ingrédient(s)</div>
+        ${cardActions([['view', '👁', 'Aperçu'], ['copy', '⧉', 'Créer une copie'], ['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+      </div>`).join('') || '<p class="muted">Aucun plat.</p>'}</div>`;
+  bindSearch(body, tab);
+  body.addEventListener('click', async (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'add') return openDishForm(null);
+    const dish = C.findById('dishes', e.target.closest('[data-id]').dataset.id);
+    if (act === 'view') openDishDetail(dish);
+    if (act === 'edit') openDishForm(dish);
+    if (act === 'copy') openDishForm(dish, { copy: true });
+    if (act === 'delete' && await confirmDialog(`Supprimer le plat « ${dish.name} » ? Il sera aussi retiré du planning.`,
+      { okLabel: 'Supprimer', danger: true })) {
+      C.deleteDish(dish.id);
+      toastSuccess('Plat supprimé.');
+    }
+    return undefined;
+  });
+}
+
+/* ---------- Catégories ---------- */
+
+function categories(body, tab) {
+  const items = C.categoriesOrdered();
+  body.innerHTML = `${toolbar(tab, 'Catégorie')}
+    <div class="card-grid compact">${items.map((c) => {
+      const isDefault = C.isDefaultCategory(c);
+      return `<div class="ccard" data-id="${esc(c.id)}" data-name="${esc(c.name)}">
+        <div class="ccard-name">${esc(c.name)}${isDefault ? ' <span class="badge">par défaut</span>' : ''}</div>
+        <div class="ccard-meta">${C.categoryUsage(c.id)} utilisation(s)</div>
+        ${isDefault ? '' : cardActions([['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+      </div>`;
+    }).join('')}</div>`;
+  bindSearch(body, tab);
+  const form = (cat) => openSimpleForm({
+    title: cat ? 'Modifier la catégorie' : 'Nouvelle catégorie',
+    fields: [{ name: 'name', label: 'Nom', value: cat?.name, required: true }],
+    onSubmit: ({ name }) => {
+      name = name.trim();
+      if (!name) return 'Le nom est obligatoire.';
+      if (C.isDuplicate('categories', name, cat?.id)) return 'Cette catégorie existe déjà.';
+      C.upsert('categories', { ...(cat || { id: newId() }), name });
+      toastSuccess(cat ? 'Catégorie modifiée.' : 'Catégorie créée.');
+      return null;
+    },
+  });
+  body.addEventListener('click', async (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'add') return form(null);
+    const cat = C.findById('categories', e.target.closest('[data-id]').dataset.id);
+    if (act === 'edit') form(cat);
+    if (act === 'delete') {
+      const n = C.categoryUsage(cat.id);
+      if (n) { toastError(`Suppression impossible : catégorie utilisée ${n} fois.`); return; }
+      if (await confirmDialog(`Supprimer la catégorie « ${cat.name} » ?`, { okLabel: 'Supprimer', danger: true })) {
+        C.remove('categories', cat.id);
+        toastSuccess('Catégorie supprimée.');
+      }
+    }
+    return undefined;
+  });
+}
+
+/* ---------- Magasins ---------- */
+
+function stores(body, tab) {
+  const items = C.sorted('stores');
+  body.innerHTML = `${toolbar(tab, 'Magasin')}
+    <p class="muted small">La couleur d’un magasin sert à le repérer dans la liste de courses.</p>
+    <div class="card-grid compact">${items.map((s) => `<div class="ccard store-card" style="--store:${esc(s.color)}"
+        data-id="${esc(s.id)}" data-name="${esc(s.name)}">
+        <div class="ccard-name"><span class="store-dot"></span>${esc(s.name)}</div>
+        <div class="ccard-meta">${C.storeUsage(s.id)} utilisation(s)</div>
+        ${cardActions([['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+      </div>`).join('') || '<p class="muted">Aucun magasin.</p>'}</div>`;
+  bindSearch(body, tab);
+  const form = (store) => openSimpleForm({
+    title: store ? 'Modifier le magasin' : 'Nouveau magasin',
+    fields: [
+      { name: 'name', label: 'Nom', value: store?.name, required: true },
+      { name: 'color', label: 'Couleur', type: 'color', value: store?.color || STORE_COLORS[items.length % STORE_COLORS.length] },
+    ],
+    onSubmit: ({ name, color }) => {
+      name = name.trim();
+      if (!name) return 'Le nom est obligatoire.';
+      if (C.isDuplicate('stores', name, store?.id)) return 'Ce magasin existe déjà.';
+      C.upsert('stores', { ...(store || { id: newId() }), name, color });
+      toastSuccess(store ? 'Magasin modifié.' : 'Magasin créé.');
+      return null;
+    },
+  });
+  body.addEventListener('click', async (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'add') return form(null);
+    const store = C.findById('stores', e.target.closest('[data-id]').dataset.id);
+    if (act === 'edit') form(store);
+    if (act === 'delete') {
+      const n = C.storeUsage(store.id);
+      if (n) { toastError(`Suppression impossible : magasin utilisé ${n} fois.`); return; }
+      if (await confirmDialog(`Supprimer le magasin « ${store.name} » ?`, { okLabel: 'Supprimer', danger: true })) {
+        C.remove('stores', store.id);
+        toastSuccess('Magasin supprimé.');
+      }
+    }
+    return undefined;
+  });
+}
+
+/* ---------- Unités ---------- */
+
+function units(body, tab) {
+  const groups = C.unitsByType();
+  body.innerHTML = `${toolbar(tab, 'Unité')}
+    ${UNIT_TYPES.map((t) => `<h3 class="group-title">${esc(t.label)}</h3>
+      <div class="card-grid compact">${groups[t.key].map((u) => `<div class="ccard" data-id="${esc(u.id)}" data-name="${esc(u.name)}">
+          <div class="ccard-name">${esc(u.name)}</div>
+          <div class="ccard-meta">${C.unitUsage(u.name)} utilisation(s)</div>
+          ${cardActions([['edit', '✎', 'Modifier'], ['delete', '🗑', 'Supprimer']])}
+        </div>`).join('') || '<p class="muted small">Aucune unité.</p>'}</div>`).join('')}`;
+  bindSearch(body, tab);
+  const form = (unit) => openSimpleForm({
+    title: unit ? 'Modifier l’unité' : 'Nouvelle unité',
+    fields: [
+      { name: 'name', label: 'Nom', value: unit?.name, required: true },
+      { name: 'type', label: 'Type', type: 'select',
+        options: UNIT_TYPES.map((t) => `<option value="${t.key}" ${unit?.type === t.key ? 'selected' : ''}>${t.label}</option>`).join('') },
+    ],
+    onSubmit: ({ name, type }) => {
+      name = name.trim();
+      if (!name) return 'Le nom est obligatoire.';
+      if (C.isDuplicate('units', name, unit?.id)) return 'Cette unité existe déjà.';
+      if (unit) C.renameUnit(unit.name, name); // met à jour ingrédients, courses et favoris
+      C.upsert('units', { ...(unit || { id: newId() }), name, type });
+      toastSuccess(unit ? 'Unité modifiée.' : 'Unité créée.');
+      return null;
+    },
+  });
+  body.addEventListener('click', async (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'add') return form(null);
+    const unit = C.findById('units', e.target.closest('[data-id]').dataset.id);
+    if (act === 'edit') form(unit);
+    if (act === 'delete') {
+      const n = C.unitUsage(unit.name);
+      if (n) { toastError(`Suppression impossible : unité utilisée ${n} fois.`); return; }
+      if (await confirmDialog(`Supprimer l’unité « ${unit.name} » ?`, { okLabel: 'Supprimer', danger: true })) {
+        C.remove('units', unit.id);
+        toastSuccess('Unité supprimée.');
+      }
+    }
+    return undefined;
+  });
+}

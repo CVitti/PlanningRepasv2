@@ -1,0 +1,355 @@
+/*
+ * planning.js — Écran principal : grille de la semaine et liste des plats.
+ *
+ * Sur ordinateur : grille (jour, petit-déjeuner, midi, soir) à gauche,
+ * liste des plats glissables à droite. Sur mobile : consultation seule,
+ * une carte par jour.
+ *
+ * Glisser-déposer :
+ *  - depuis la liste des plats : remplace le contenu du créneau ;
+ *  - entre créneaux : déplacement si la cible est vide ou en repas libre,
+ *    interversion si elle contient un plat.
+ * Un créneau verrouillé (à la main) refuse les dépôts ; un créneau hors
+ * fenêtre est grisé, sans contenu, et ignoré par tous les calculs.
+ */
+
+import { esc, html, $, isMobile, byName } from '../core/dom.js';
+import { addDays, longLabel, shortLabel, toKey } from '../core/dates.js';
+import { confirmDialog } from '../core/modal.js';
+import { toastSuccess, toastInfo } from '../core/toast.js';
+import { Storage } from '../core/storage.js';
+import { SLOTS, SLOT_LABELS, SLOT_SHORT } from '../model/defaults.js';
+import { buildWeek, currentWeekStart, isPassed, weekLabel } from '../model/week.js';
+import { dishKcal } from '../model/nutrition.js';
+import { mapById, deleteDish } from '../model/catalog.js';
+import * as P from '../model/planning.js';
+import { addFreeMeal } from '../model/shopping.js';
+import { openDishDetail } from './dish-detail.js';
+import { openDishForm } from './dish-form.js';
+import { SLOT_BADGES } from './widgets.js';
+
+// État d'affichage (non enregistré) : semaine affichée et filtre de la liste.
+let weekOffset = 0;
+let dishFilter = 'all';
+let lastSettingsJson = '';
+let scrolledToToday = false;
+
+/** Remet le planning sur la semaine courante (après un changement de réglages). */
+export function resetPlanningWeek() {
+  weekOffset = 0;
+}
+
+function context() {
+  const settings = Storage.get('settings');
+  // Si les réglages ont changé, on revient à la semaine courante.
+  const json = JSON.stringify(settings);
+  if (json !== lastSettingsJson) { weekOffset = 0; lastSettingsJson = json; }
+  weekOffset = Math.min(settings.weeksAfter, Math.max(-settings.weeksBefore, weekOffset));
+  const now = new Date();
+  const week = buildWeek(addDays(currentWeekStart(settings, now), 7 * weekOffset), settings.window);
+  const dishById = mapById('dishes');
+  const ingById = mapById('ingredients');
+  return { settings, now, week, dishById, ingById, stats: P.weekStats(week, dishById) };
+}
+
+export function renderPlanning(root) {
+  const ctx = context();
+  const el = isMobile() ? renderMobile(ctx) : renderDesktop(ctx);
+  root.replaceChildren(el);
+  if (isMobile() && !scrolledToToday) {
+    scrolledToToday = true;
+    el.querySelector('.mday.today')?.scrollIntoView({ block: 'start' });
+  }
+}
+
+const rerender = () => renderPlanning(document.getElementById('view'));
+
+/* ---------- Barre de navigation entre semaines ---------- */
+
+function weekNav(ctx) {
+  const { settings } = ctx;
+  const canPrev = weekOffset > -settings.weeksBefore;
+  const canNext = weekOffset < settings.weeksAfter;
+  const tag = weekOffset === 0 ? 'Semaine courante' : weekOffset < 0 ? 'Semaine passée' : 'Semaine à venir';
+  return `<div class="week-nav">
+      ${canPrev ? '<button class="btn btn-ghost" data-nav="-1">‹ Précédente</button>' : ''}
+      <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
+        <strong>${esc(weekLabel(ctx.week))}</strong></div>
+      ${weekOffset !== 0 ? '<button class="btn btn-ghost" data-nav="0">Semaine courante</button>' : ''}
+      ${canNext ? '<button class="btn btn-ghost" data-nav="1">Suivante ›</button>' : ''}
+    </div>`;
+}
+
+function handleNav(e) {
+  const b = e.target.closest('[data-nav]');
+  if (!b) return false;
+  const v = Number(b.dataset.nav);
+  weekOffset = v === 0 ? 0 : weekOffset + v;
+  rerender();
+  return true;
+}
+
+/* ---------- Ordinateur ---------- */
+
+function renderDesktop(ctx) {
+  const { week, now } = ctx;
+  const today = toKey(now);
+  const el = html(`<div class="planning-page">
+      <section class="planning-main">
+        <div class="planning-toolbar">
+          ${weekNav(ctx)}
+          <div class="toolbar-actions">
+            ${P.weekHasLocks(week) ? '<button class="btn btn-ghost" data-act="unlock-all">🔓 Tout déverrouiller</button>' : ''}
+            <button class="btn btn-ghost" data-act="clear-week">Vider la semaine</button>
+          </div>
+        </div>
+        <div class="pgrid" role="grid">
+          <div class="pgrid-head" role="row">
+            <div>Jour</div>${SLOTS.map((s) => `<div>${SLOT_LABELS[s]}</div>`).join('')}
+          </div>
+          ${week.days.map((day) => `<div class="pgrid-row ${day.key === today ? 'today' : ''}" role="row">
+              <div class="pday"><span>${esc(longLabel(day.key).split(' ')[0])}</span>
+                <small>${esc(shortLabel(day.key).split(' ')[1])}</small></div>
+              ${SLOTS.map((slot) => slotCell(ctx, day, slot)).join('')}
+            </div>`).join('')}
+        </div>
+      </section>
+      <aside class="dish-panel">${dishPanel(ctx)}</aside>
+    </div>`);
+  bindDesktop(el, ctx);
+  return el;
+}
+
+function dishCardStyle(ctx, dishId) {
+  if (ctx.stats.warnings.has(dishId)) return 'dish-warn';
+  const c = ctx.stats.colors.get(dishId);
+  return c === undefined ? '' : `dup dup-${c}`;
+}
+
+function slotCell(ctx, day, slot) {
+  if (!day.slots[slot]) return '<div class="slot slot-off" title="Hors de la fenêtre du planning"></div>';
+  const cell = P.getCell(day.key, slot);
+  const locked = !!cell?.locked;
+  const passed = isPassed(day.key, slot, ctx.settings.cutoff, ctx.now);
+  const lockBtn = `<button class="icon-btn lock-btn ${locked ? 'on' : ''}" data-act="lock"
+      title="${locked ? 'Déverrouiller' : 'Verrouiller'} ce créneau" aria-label="${locked ? 'Déverrouiller' : 'Verrouiller'}">${locked ? '🔒' : '🔓'}</button>`;
+  let inner;
+  if (cell?.dish) {
+    const dish = ctx.dishById.get(cell.dish);
+    const kcal = dish ? dishKcal(dish, ctx.ingById) : null;
+    inner = `<div class="pcard ${dishCardStyle(ctx, cell.dish)}" ${locked ? '' : 'draggable="true"'} data-drag="cell">
+        <span class="pcard-name">${esc(dish?.name || 'Plat supprimé')}</span>
+        <span class="pcard-kcal">${kcal == null ? '— kcal' : `${Math.round(kcal)} kcal`}</span>
+        <span class="pcard-actions">
+          <button class="icon-btn" data-act="preview" title="Aperçu" aria-label="Aperçu">👁</button>
+          ${locked ? '' : '<button class="icon-btn" data-act="remove" title="Retirer" aria-label="Retirer">✕</button>'}
+        </span>
+      </div>`;
+  } else if (cell?.free) {
+    inner = `<div class="pcard free" ${locked ? '' : 'draggable="true"'} data-drag="cell">
+        <span class="pcard-name free-text ${cell.note ? '' : 'placeholder'}" data-act="edit-note"
+          title="Cliquer pour modifier la note">${esc(cell.note || 'Repas libre')}</span>
+        <span class="pcard-actions">
+          <button class="icon-btn" data-act="free-shop" title="Ajouter à la liste de courses" aria-label="Ajouter aux courses">🛒</button>
+          ${locked ? '' : '<button class="icon-btn" data-act="remove" title="Retirer" aria-label="Retirer">✕</button>'}
+        </span>
+      </div>`;
+  } else {
+    inner = locked ? '<span class="muted small">Verrouillé</span>'
+      : '<button class="btn btn-small btn-free" data-act="free">Libre</button>';
+  }
+  return `<div class="slot ${passed ? 'passed' : ''} ${locked ? 'locked' : ''}" data-key="${day.key}" data-slot="${slot}">
+      ${inner}${lockBtn}</div>`;
+}
+
+/* ---------- Liste des plats ---------- */
+
+const FILTERS = [['all', 'Tous'], ['pdj', 'Petit-déjeuner'], ['midi', 'Midi'], ['soir', 'Soir']];
+
+function dishPanel(ctx) {
+  const dishes = [...Storage.get('dishes')].sort(byName)
+    .filter((d) => dishFilter === 'all' || d.slots.includes(dishFilter));
+  return `<div class="dish-panel-head">
+      <h2>Plats <small class="muted">(${dishes.length})</small></h2>
+      <button class="btn btn-primary btn-small" data-act="new-dish">＋ Nouveau</button>
+    </div>
+    <div class="chips">${FILTERS.map(([k, l]) =>
+      `<button class="chip ${dishFilter === k ? 'active' : ''}" data-filter="${k}">${l}</button>`).join('')}</div>
+    <div class="dish-grid">
+      ${dishes.map((d) => {
+        const count = ctx.stats.counts.get(d.id) || 0;
+        const kcal = dishKcal(d, ctx.ingById);
+        return `<div class="dcard ${count ? 'placed' : ''} ${ctx.stats.warnings.has(d.id) ? 'dish-warn' : ''}"
+            draggable="true" data-dish="${esc(d.id)}" title="Glisser vers un créneau">
+          <div class="dcard-name">${esc(d.name)}</div>
+          <div class="dcard-meta">
+            <span>${kcal == null ? '— kcal' : `${Math.round(kcal)} kcal`}</span>
+            ${d.portions > 1 ? `<span class="badge badge-portions" title="Préparé pour ${d.portions} portions">×${d.portions}</span>` : ''}
+            ${count ? `<span class="badge badge-placed" title="Placé ${count} fois cette semaine">${count} placé${count > 1 ? 's' : ''}</span>` : ''}
+          </div>
+          <div class="dcard-slots">${SLOT_BADGES(d.slots)}</div>
+          <span class="dcard-actions">
+            <button class="icon-btn" data-act="view-dish" title="Aperçu" aria-label="Aperçu">👁</button>
+            <button class="icon-btn" data-act="edit-dish" title="Modifier" aria-label="Modifier">✎</button>
+            <button class="icon-btn" data-act="delete-dish" title="Supprimer" aria-label="Supprimer">🗑</button>
+          </span>
+        </div>`;
+      }).join('') || '<p class="muted">Aucun plat.</p>'}
+    </div>`;
+}
+
+/* ---------- Événements (ordinateur) ---------- */
+
+function bindDesktop(el, ctx) {
+  el.addEventListener('click', async (e) => {
+    if (handleNav(e)) return;
+    const filter = e.target.closest('[data-filter]');
+    if (filter) { dishFilter = filter.dataset.filter; rerender(); return; }
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    const slotEl = e.target.closest('.slot');
+    const key = slotEl?.dataset.key;
+    const slot = slotEl?.dataset.slot;
+    const dishEl = e.target.closest('[data-dish]');
+    const dish = dishEl ? ctx.dishById.get(dishEl.dataset.dish) : null;
+
+    switch (act) {
+      case 'free': P.setFree(key, slot); break;
+      case 'remove': P.clearCell(key, slot); break;
+      case 'lock': P.toggleLock(key, slot); break;
+      case 'preview': {
+        const d = ctx.dishById.get(P.getCell(key, slot)?.dish);
+        if (d) openDishDetail(d, { week: ctx.week, key, slot });
+        break;
+      }
+      case 'edit-note': editNote(e.target.closest('.free-text'), key, slot); break;
+      case 'free-shop': {
+        addFreeMeal(key, slot, P.getCell(key, slot)?.note || '');
+        toastSuccess('Repas libre ajouté à la liste de courses.');
+        break;
+      }
+      case 'clear-week':
+        if (await confirmDialog('Vider tous les créneaux non verrouillés de cette semaine ?',
+          { okLabel: 'Vider', danger: true })) {
+          P.clearWeek(ctx.week);
+          toastSuccess('Semaine vidée.');
+        }
+        break;
+      case 'unlock-all': P.unlockWeek(ctx.week); toastInfo('Créneaux déverrouillés.'); break;
+      case 'new-dish': openDishForm(null); break;
+      case 'view-dish': openDishDetail(dish); break;
+      case 'edit-dish': openDishForm(dish); break;
+      case 'delete-dish':
+        if (await confirmDialog(`Supprimer le plat « ${dish.name} » ? Il sera aussi retiré du planning.`,
+          { okLabel: 'Supprimer', danger: true })) {
+          deleteDish(dish.id);
+          toastSuccess('Plat supprimé.');
+        }
+        break;
+      default:
+    }
+  });
+
+  // Glisser-déposer : la donnée transportée indique l'origine.
+  el.addEventListener('dragstart', (e) => {
+    const dcard = e.target.closest?.('[data-dish]');
+    const pcard = e.target.closest?.('[data-drag="cell"]');
+    if (dcard) {
+      e.dataTransfer.setData('text/plain', `dish:${dcard.dataset.dish}`);
+      e.dataTransfer.effectAllowed = 'copy';
+    } else if (pcard) {
+      const s = pcard.closest('.slot');
+      e.dataTransfer.setData('text/plain', `cell:${s.dataset.key}:${s.dataset.slot}`);
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    el.classList.add('dragging');
+  });
+  el.addEventListener('dragend', () => {
+    el.classList.remove('dragging');
+    el.querySelectorAll('.drop-hover').forEach((x) => x.classList.remove('drop-hover'));
+  });
+  const dropTarget = (e) => e.target.closest?.('.slot:not(.slot-off):not(.locked)');
+  el.addEventListener('dragover', (e) => {
+    const t = dropTarget(e);
+    if (!t) return;
+    e.preventDefault();
+    el.querySelectorAll('.drop-hover').forEach((x) => x !== t && x.classList.remove('drop-hover'));
+    t.classList.add('drop-hover');
+  });
+  el.addEventListener('drop', (e) => {
+    const t = dropTarget(e);
+    if (!t) return;
+    e.preventDefault();
+    const data = e.dataTransfer.getData('text/plain');
+    const to = { key: t.dataset.key, slot: t.dataset.slot };
+    if (data.startsWith('dish:')) P.placeDish(to.key, to.slot, data.slice(5));
+    else if (data.startsWith('cell:')) {
+      const [, key, slot] = data.split(':');
+      P.moveCell({ key, slot }, to);
+    }
+  });
+}
+
+/** Édition sur place de la note d'un repas libre. */
+function editNote(span, key, slot) {
+  const cell = P.getCell(key, slot);
+  const input = document.createElement('input');
+  input.className = 'note-input';
+  input.value = cell?.note || '';
+  input.placeholder = 'Repas libre';
+  input.maxLength = 80;
+  span.replaceWith(input);
+  input.focus();
+  let done = false;
+  const commit = (save) => {
+    if (done) return;
+    done = true;
+    if (save) {
+      const note = input.value.trim();
+      const next = { ...cell, free: true };
+      if (note) next.note = note; else delete next.note;
+      P.setCell(key, slot, next);
+    } else rerender();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') commit(true);
+    if (e.key === 'Escape') commit(false);
+  });
+  input.addEventListener('blur', () => commit(true));
+}
+
+/* ---------- Mobile : consultation ---------- */
+
+function renderMobile(ctx) {
+  const { week, now } = ctx;
+  const today = toKey(now);
+  const el = html(`<div class="planning-mobile">
+      ${weekNav(ctx)}
+      ${week.days.map((day) => {
+        const slots = SLOTS.filter((s) => day.slots[s]);
+        if (!slots.length) return '';
+        return `<div class="mday ${day.key === today ? 'today' : ''}">
+          <h3>${esc(longLabel(day.key))}${day.key === today ? ' <span class="week-tag current">Aujourd’hui</span>' : ''}</h3>
+          ${slots.map((slot) => {
+            const cell = P.getCell(day.key, slot);
+            const dish = cell?.dish ? ctx.dishById.get(cell.dish) : null;
+            const passed = isPassed(day.key, slot, ctx.settings.cutoff, now);
+            const text = dish ? esc(dish.name)
+              : cell?.free ? `<em>${esc(cell.note || 'Repas libre')}</em>` : '<span class="muted">—</span>';
+            return `<div class="mslot ${passed ? 'passed' : ''} ${dish ? dishCardStyle(ctx, dish.id) : ''}"
+                ${dish ? `data-key="${day.key}" data-slot="${slot}"` : ''}>
+                <span class="mslot-label">${SLOT_SHORT[slot]}</span><span class="mslot-dish">${text}</span>
+                ${dish ? '<span class="mslot-go">›</span>' : ''}</div>`;
+          }).join('')}
+        </div>`;
+      }).join('')}
+    </div>`);
+  el.addEventListener('click', (e) => {
+    if (handleNav(e)) return;
+    const s = e.target.closest('.mslot[data-key]');
+    if (!s) return;
+    const dish = ctx.dishById.get(P.getCell(s.dataset.key, s.dataset.slot)?.dish);
+    if (dish) openDishDetail(dish, { week: ctx.week, key: s.dataset.key, slot: s.dataset.slot });
+  });
+  return el;
+}

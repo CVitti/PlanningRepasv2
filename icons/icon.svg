@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icône de l'application : assiette et couverts sur fond pastel. -->
+  <rect width="512" height="512" rx="112" fill="#a9c8f0"/>
+  <circle cx="256" cy="268" r="138" fill="#ffffff"/>
+  <circle cx="256" cy="268" r="96" fill="#f3e09b"/>
+  <g fill="#4a6f99">
+    <rect x="70" y="120" width="20" height="270" rx="10"/>
+    <rect x="52" y="120" width="10" height="90" rx="5"/>
+    <rect x="98" y="120" width="10" height="90" rx="5"/>
+    <path d="M430 120c-28 18-40 60-40 100v40h20v130a10 10 0 0 0 20 0z"/>
+  </g>
+</svg>

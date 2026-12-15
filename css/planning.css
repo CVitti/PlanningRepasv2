@@ -1,0 +1,201 @@
+/*
+ * planning.css — Grille du planning et liste des plats (ordinateur).
+ *
+ * Pensé pour un écran 3440×1440 comme pour un 1920×1080 : la grille et la
+ * liste des plats sont côte à côte ; la liste occupe plusieurs colonnes.
+ */
+
+.planning-page {
+  display: grid;
+  grid-template-columns: minmax(620px, 1.25fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ---------- Barre d'outils ---------- */
+
+.planning-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.week-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.week-title { display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
+.week-tag { font-size: .75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.week-tag.current { color: var(--accent-strong); font-weight: 700; }
+.toolbar-actions { display: flex; gap: 8px; }
+
+/* ---------- Grille ---------- */
+
+.pgrid {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.pgrid-head, .pgrid-row {
+  display: grid;
+  grid-template-columns: 110px repeat(3, minmax(0, 1fr));
+}
+/* Les en-têtes de colonnes restent visibles au défilement (sous le header). */
+.pgrid-head {
+  position: sticky;
+  top: 56px;
+  z-index: 5;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+  font-weight: 600;
+  font-size: .85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.pgrid-head > div { padding: 10px 12px; }
+.pgrid-row { border-bottom: 1px solid var(--border); }
+.pgrid-row:last-child { border-bottom: 0; }
+.pgrid-row.today { background: var(--today); }
+.pgrid-row.today .pday span { color: var(--accent-strong); }
+.pday { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; }
+.pday span { font-weight: 700; }
+.pday small { color: var(--text-muted); }
+
+/* ---------- Créneaux ---------- */
+
+.slot {
+  position: relative;
+  min-height: 74px;
+  padding: 6px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.slot > .btn-free, .slot > .muted { align-self: center; }
+.slot.slot-off { background: var(--off-bg); }
+.slot.passed { filter: var(--passed-filter); }
+.slot.passed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .05);
+  pointer-events: none;
+}
+.slot.locked { box-shadow: inset 0 0 0 2px var(--accent); }
+.slot.drop-hover { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-strong); }
+
+.btn-free { opacity: .55; }
+.slot:hover .btn-free { opacity: 1; }
+
+.lock-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 24px;
+  height: 24px;
+  font-size: .75rem;
+  opacity: 0;
+  z-index: 2;
+}
+.slot:hover .lock-btn, .lock-btn.on, .lock-btn:focus-visible { opacity: 1; }
+
+/* ---------- Carte de plat dans un créneau ---------- */
+
+.pcard {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  padding-right: 26px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  cursor: grab;
+  min-width: 0;
+}
+.pcard:active { cursor: grabbing; }
+.pcard-name { font-weight: 600; overflow-wrap: anywhere; }
+.pcard-kcal { font-size: .78rem; color: var(--text-muted); }
+.pcard.free { background: transparent; border-style: dashed; }
+.free-text { cursor: text; }
+.free-text.placeholder { font-style: italic; font-weight: 500; color: var(--text-muted); }
+.note-input { width: 100%; }
+
+/* Actions au survol : aperçu, retrait, ajout aux courses. */
+.pcard-actions, .dcard-actions, .card-actions {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity .12s;
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.pcard:hover .pcard-actions, .pcard:focus-within .pcard-actions,
+.dcard:hover .dcard-actions, .dcard:focus-within .dcard-actions,
+.ccard:hover .card-actions, .ccard:focus-within .card-actions { opacity: 1; }
+
+/* ---------- Liste des plats ---------- */
+
+.dish-panel {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.dish-panel-head { display: flex; align-items: center; justify-content: space-between; }
+.dish-panel-head h2 { margin: 0; }
+.dish-grid {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  align-content: start;
+  padding: 2px;
+}
+.dcard {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 84px;
+}
+.dcard-name { font-weight: 600; }
+.dcard-meta { display: flex; gap: 6px; align-items: center; font-size: .78rem; color: var(--text-muted); flex-wrap: wrap; }
+.dcard-slots { display: flex; gap: 4px; flex-wrap: wrap; }
+/* Plat placé dans la semaine affichée : liseré vert. */
+.dcard.placed { border-left: 5px solid var(--placed); }
+
+.dragging .slot:not(.slot-off):not(.locked) { outline: 1px dashed var(--accent); outline-offset: -3px; }
+
+@media (max-width: 1100px) {
+  .planning-page { grid-template-columns: 1fr; }
+  .dish-panel { position: static; max-height: none; }
+}
+
+/* Très grands écrans : plus d'air dans la grille. */
+@media (min-width: 2400px) {
+  .slot { min-height: 86px; }
+  .dish-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+}

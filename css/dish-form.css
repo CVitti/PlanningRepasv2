@@ -1,0 +1,68 @@
+/*
+ * dish-form.css — Formulaire de plat (trois colonnes : informations et
+ * préparation, composition et nutrition, ingrédients disponibles) et fiche
+ * de détail d'un plat.
+ */
+
+.dish-form {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(420px, 1.6fr) minmax(240px, .9fr);
+  gap: 20px;
+  height: 100%;
+  min-height: 0;
+}
+.dish-form section { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.dish-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: .9rem; }
+.dish-form label.check { flex-direction: row; align-items: center; font-weight: 400; }
+.dish-form h3 { margin: 6px 0 0; }
+.df-slots { border: 1px solid var(--border); border-radius: 10px; display: flex; gap: 16px; flex-wrap: wrap; }
+.df-slots legend { font-size: .9rem; font-weight: 500; padding: 0 4px; }
+.df-recipe-head { display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-size: .9rem; }
+.df-recipe textarea { font-family: inherit; }
+.df-preview { margin-top: 8px; }
+
+.df-drop {
+  min-height: 120px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  overflow-y: auto;
+  max-height: 45vh;
+}
+.df-drop.drop-hover { border-color: var(--accent-strong); background: var(--accent-soft); }
+.drop-hint { text-align: center; padding: 30px 10px; }
+
+.df-available {
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+  padding: 2px;
+}
+.ing-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: grab;
+  font-size: .85rem;
+}
+.ing-chip small { color: var(--text-muted); }
+.ing-chip:hover { border-color: var(--accent); }
+.ing-chip.used { opacity: .35; cursor: not-allowed; }
+
+@media (max-width: 1200px) {
+  .dish-form { grid-template-columns: 1fr 1fr; }
+  .df-ings { grid-column: 1 / -1; }
+}
+
+/* ---------- Fiche de détail ---------- */
+
+.dish-detail h3 { margin-top: 14px; }
+.detail-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+/* ---------- Plats utilisant un ingrédient ---------- */
+
+.usage { display: flex; flex-direction: column; gap: 2px; }
+.usage .compo-row { grid-template-columns: 1fr auto auto; }

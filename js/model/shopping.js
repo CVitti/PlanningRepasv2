@@ -1,0 +1,146 @@
+/*
+ * shopping.js — Liste de courses et favoris.
+ *
+ * Règle de sécurité : deux quantités ne sont additionnées que si l'unité est
+ * exactement la même. Sinon, un nouvel article est créé.
+ */
+
+import { Storage } from '../core/storage.js';
+import { newId } from '../core/ids.js';
+import { collator, round3, sameName } from '../core/dom.js';
+import { shortLabel } from '../core/dates.js';
+import { SLOT_LABELS } from './defaults.js';
+import { weekPlacements } from './planning.js';
+import { categoriesOrdered, defaultCategoryId, mapById, sorted } from './catalog.js';
+
+/** Besoins d'une semaine : quantité totale par ingrédient (une portion par placement). */
+export function weekNeeds(week, dishById) {
+  const needs = new Map();
+  for (const p of weekPlacements(week)) {
+    const dish = dishById.get(p.dishId);
+    if (!dish) continue;
+    for (const { id, qty } of dish.ingredients) needs.set(id, (needs.get(id) || 0) + qty);
+  }
+  return needs;
+}
+
+/**
+ * Importe les ingrédients d'une semaine. Chaque quantité s'ajoute à l'article
+ * non coché du même ingrédient et de la même unité, sinon un article est créé.
+ * Les repas libres ne sont jamais importés automatiquement.
+ * @returns {{added: number, merged: number}}
+ */
+export function importWeek(week) {
+  const dishById = mapById('dishes');
+  const ingById = mapById('ingredients');
+  const items = Storage.get('shopping');
+  let added = 0;
+  let merged = 0;
+  for (const [id, qty] of weekNeeds(week, dishById)) {
+    const ing = ingById.get(id);
+    if (!ing) continue;
+    const existing = items.find((it) => !it.checked && it.ingredientId === id && it.unit === ing.unit);
+    if (existing) {
+      existing.qty = round3((existing.qty || 0) + qty);
+      merged++;
+    } else {
+      items.push({
+        id: newId(),
+        name: ing.name,
+        ingredientId: id,
+        qty: round3(qty),
+        unit: ing.unit,
+        categoryId: ing.categoryId || defaultCategoryId(),
+        storeId: ing.storeId || null,
+        checked: false,
+      });
+      added++;
+    }
+  }
+  Storage.set('shopping', items);
+  return { added, merged };
+}
+
+/**
+ * Ajout manuel (ou depuis un favori). Fusionne avec un article non coché de
+ * même nom et de même unité, pour ne pas créer de doublon.
+ */
+export function addItem({ name, qty = null, unit = '', categoryId, storeId = null, ingredientId = null }) {
+  const items = Storage.get('shopping');
+  const existing = items.find((it) => !it.checked && sameName(it.name, name) && it.unit === unit);
+  if (existing && qty != null) {
+    existing.qty = round3((existing.qty || 0) + qty);
+  } else if (!existing) {
+    items.push({
+      id: newId(),
+      name: name.trim(),
+      ingredientId,
+      qty,
+      unit,
+      categoryId: categoryId || defaultCategoryId(),
+      storeId,
+      checked: false,
+    });
+  }
+  Storage.set('shopping', items);
+  return !existing;
+}
+
+/** Ajout manuel d'un repas libre (avec sa note) pour penser à trouver un repas. */
+export function addFreeMeal(key, slot, note) {
+  const label = `Repas libre – ${shortLabel(key)} ${SLOT_LABELS[slot].toLowerCase()}`;
+  addItem({ name: note ? `${label} : ${note}` : label });
+}
+
+export function updateItem(id, patch) {
+  const items = Storage.get('shopping');
+  const it = items.find((x) => x.id === id);
+  if (!it) return;
+  Object.assign(it, patch);
+  Storage.set('shopping', items);
+}
+
+export function setChecked(ids, checked) {
+  const set = new Set(ids);
+  const items = Storage.get('shopping');
+  for (const it of items) if (set.has(it.id)) it.checked = checked;
+  Storage.set('shopping', items);
+}
+
+export function removeItems(ids) {
+  const set = new Set(ids);
+  Storage.set('shopping', Storage.get('shopping').filter((it) => !set.has(it.id)));
+}
+
+/**
+ * Regroupement pour l'affichage : par magasin (ordre alphabétique, articles
+ * sans magasin à la fin), puis par catégorie (« Autres » en dernier).
+ * Dans une catégorie, les articles cochés passent en bas.
+ */
+export function groupItems(items) {
+  const stores = [...sorted('stores'), null];
+  const cats = categoriesOrdered();
+  const catIds = new Set(cats.map((c) => c.id));
+  const fallbackCat = defaultCategoryId();
+  const storeIds = new Set(stores.filter(Boolean).map((s) => s.id));
+  const groups = [];
+  for (const store of stores) {
+    const inStore = items.filter((it) => (store ? it.storeId === store.id : !storeIds.has(it.storeId)));
+    if (!inStore.length) continue;
+    const categories = [];
+    for (const cat of cats) {
+      const catItems = inStore
+        .filter((it) => (catIds.has(it.categoryId) ? it.categoryId : fallbackCat) === cat.id)
+        .sort((a, b) => (a.checked - b.checked) || collator.compare(a.name, b.name));
+      if (catItems.length) categories.push({ category: cat, items: catItems });
+    }
+    groups.push({ store, categories });
+  }
+  return groups;
+}
+
+/* ---------- Favoris ---------- */
+
+export function addFromFavorite(fav) {
+  addItem({ name: fav.name, qty: fav.qty, unit: fav.unit, categoryId: fav.categoryId, storeId: fav.storeId });
+}
