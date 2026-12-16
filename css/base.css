@@ -42,7 +42,20 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; white-space: nowrap; }
+/* Titre et logo aux couleurs du thème (le logo suit currentColor). */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--accent-strong);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand-logo { width: 24px; height: 24px; flex: none; }
+.brand-title { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--accent-strong); }
+.brand-title .brand-logo { width: 30px; height: 30px; }
 .main-nav { display: flex; gap: 4px; }
 .main-nav a {
   padding: 8px 14px;

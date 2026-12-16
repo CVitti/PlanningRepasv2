@@ -8,6 +8,8 @@
  * reprend la même logique et doit rester cohérent avec ce fichier.
  */
 
+import { faviconSvg } from './logo.js';
+
 const KEY = 'planningRepas.theme';
 // Dernier thème clair choisi : c'est lui qu'utilise « auto » quand le
 // système est en clair, pour ne pas perdre la variante.
@@ -48,7 +50,12 @@ function apply() {
   const theme = choice === 'auto' ? (systemDark.matches ? 'dark' : lightTheme()) : choice;
   document.documentElement.dataset.theme = theme;
   // Barre d'adresse mobile aux couleurs du thème.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', byId(theme).accent);
+  const t = byId(theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.accent);
+  // Favicon de l'onglet à la couleur du thème ; dessin foncé sur le fond
+  // clair du thème sombre, blanc ailleurs.
+  const svg = faviconSvg(t.strong, theme === 'dark' ? t.bg : '#ffffff');
+  document.querySelector('link[rel="icon"]')?.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(svg)}`);
 }
 
 export function setThemeChoice(choice) {
