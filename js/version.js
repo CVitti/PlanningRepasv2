@@ -6,4 +6,4 @@
  *  - mineure : nouvelle fonctionnalité ;
  *  - correctif : `fix` ou `style`.
  */
-export const VERSION = '1.7.0';
+export const VERSION = '1.8.0';

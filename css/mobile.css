@@ -81,4 +81,9 @@
 @media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   /* Détail d'un plat : la quantité garde sa largeur, le tableau défile. */
   .nutri td.qty { min-width: 170px; }
+
+  /* Catalogue : pas de survol au doigt, les actions des cartes sont donc
+     toujours visibles, sous le contenu (et non par-dessus le nom). */
+  .ccard .card-actions { position: static; opacity: 1; justify-content: flex-end; margin-top: 4px; }
+  .ing-card { height: auto; }
 }

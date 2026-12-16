@@ -148,6 +148,10 @@ textarea { resize: vertical; width: 100%; }
 
 .form { display: flex; flex-direction: column; gap: 12px; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 500; }
+/* Case + libellé centrés sur la même ligne, y compris hors formulaire
+   (« Tout cocher » de la liste de courses). */
+label.check { display: inline-flex; }
+.form label.check { display: flex; }
 .form label.check, label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-row > label, .form-grid > label { min-width: 0; }

@@ -7,7 +7,7 @@
  */
 
 import { VERSION } from './version.js';
-import { esc, html, $, mobileQuery, isMobile } from './core/dom.js';
+import { esc, html, $, mobileQuery } from './core/dom.js';
 import * as Creds from './core/credentials.js';
 import * as Gist from './core/gist.js';
 import { Storage } from './core/storage.js';
@@ -26,12 +26,14 @@ import { renderShopping } from './views/shopping.js';
 import { renderCatalogue } from './views/catalogue.js';
 import { renderSettings } from './views/settings.js';
 
+// Toutes les pages sont accessibles sur tous les écrans ; le téléphone a
+// sa propre présentation du planning et de la liste de courses.
 const ROUTES = {
-  planning: { label: 'Planning', render: renderPlanning, mobile: true },
-  courses: { label: 'Courses', render: renderShopping, mobile: true },
-  catalogue: { label: 'Catalogue', render: renderCatalogue, mobile: false },
+  planning: { label: 'Planning', render: renderPlanning },
+  courses: { label: 'Courses', render: renderShopping },
+  catalogue: { label: 'Catalogue', render: renderCatalogue },
   // Pas d'onglet : on y accède par la roue dentée du header.
-  reglages: { label: 'Réglages', render: renderSettings, mobile: false, tab: false },
+  reglages: { label: 'Réglages', render: renderSettings, tab: false },
 };
 
 let listening = false;
@@ -161,11 +163,11 @@ function mountShell() {
       <a class="brand" href="#/planning">🍽 <span>Planning repas</span></a>
       <nav class="main-nav">
         ${Object.entries(ROUTES).filter(([, r]) => r.tab !== false).map(([k, r]) =>
-          `<a href="#/${k}" data-route="${k}" class="${r.mobile ? '' : 'desktop-only'}">${r.label}</a>`).join('')}
+          `<a href="#/${k}" data-route="${k}">${r.label}</a>`).join('')}
       </nav>
       <div class="header-right">
         <span id="sync" class="sync" aria-live="polite"></span>
-        <a class="icon-btn settings-btn desktop-only" href="#/reglages" data-route="reglages"
+        <a class="icon-btn settings-btn" href="#/reglages" data-route="reglages"
           title="Réglages" aria-label="Réglages">${icon('gear')}</a>
       </div>
     </header>
@@ -192,11 +194,6 @@ function renderRoute() {
     a.classList.toggle('active', a.dataset.route === name);
   }
   const route = ROUTES[name];
-  if (!route.mobile && isMobile()) {
-    view.innerHTML = `<div class="empty-state"><p>Cette page n’est disponible que sur ordinateur.</p>
-      <p><a href="#/planning">Retour au planning</a></p></div>`;
-    return;
-  }
   route.render(view, sub);
 }
 
