@@ -41,11 +41,10 @@ export function renderCatalogue(root, sub) {
  * Barre d'outils commune : bouton d'ajout, et recherche (filtrage sans
  * re-rendu) seulement pour les longues listes (ingrédients et plats).
  */
-function toolbar(tab, addLabel, { search = false, note = '' } = {}) {
+function toolbar(tab, addLabel, { search = false } = {}) {
   return `<div class="cat-toolbar">
       ${search ? `<input type="search" placeholder="Rechercher…" data-search value="${esc(searches[tab] || '')}">` : ''}
       <button class="btn btn-primary" data-act="add">＋ ${esc(addLabel)}</button>
-      ${note ? `<span class="muted small">${esc(note)}</span>` : ''}
     </div>`;
 }
 
@@ -96,9 +95,9 @@ function ingredients(body, tab) {
         ])}
       </div>`;
   };
-  body.innerHTML = `${toolbar(tab, 'Ingrédient', { search: true, note: 'Valeurs nutritionnelles pour 100 g' })}
+  body.innerHTML = `${toolbar(tab, 'Ingrédient', { search: true })}
     ${items.length ? `<div class="ing-columns">${groups.filter((g) => g.items.length).map((g) => `
-      <section class="ing-col" data-group>
+      <section class="ing-col item-group" data-group>
         <h3 class="group-title">${esc(g.name)} <small>${g.items.length}</small></h3>
         ${g.items.map(card).join('')}
       </section>`).join('')}</div>` : '<p class="muted">Aucun ingrédient.</p>'}`;
@@ -131,14 +130,29 @@ function ingredients(body, tab) {
 function dishes(body, tab) {
   const ingById = C.mapById('ingredients');
   const items = C.sorted('dishes');
-  body.innerHTML = `${toolbar(tab, 'Plat', { search: true })}
-    <div class="card-grid">${items.map((d) => `<div class="ccard" data-id="${esc(d.id)}" data-name="${esc(d.name)}">
+  // Une colonne par type : petit-déjeuner, puis repas (midi et/ou soir). Un
+  // plat proposé aux deux apparaît dans les deux colonnes ; un plat sans
+  // créneau est regroupé à part pour rester visible.
+  const groups = [
+    { name: 'Petit-déjeuner', items: items.filter((d) => d.slots.includes('pdj')) },
+    { name: 'Repas', items: items.filter((d) => d.slots.includes('midi') || d.slots.includes('soir')) },
+    { name: 'Sans créneau', items: items.filter((d) => !d.slots.length) },
+  ].filter((g) => g.items.length);
+  const card = (d) => `<div class="ccard" data-id="${esc(d.id)}" data-name="${esc(d.name)}">
         <div class="ccard-name">${esc(d.name)}</div>
         <div class="ccard-meta">${SLOT_BADGES(d.slots)}
           ${d.portions > 1 ? `<span class="badge badge-portions">×${d.portions}</span>` : ''}</div>
         <div class="ccard-kcal">${formatValue('kcal', dishKcal(d, ingById))} kcal / portion · ${d.ingredients.length} ingrédient(s)</div>
         ${cardActions([['view', 'Aperçu'], ['copy', 'Créer une copie'], ['edit', 'Modifier'], ['delete', 'Supprimer']])}
-      </div>`).join('') || '<p class="muted">Aucun plat.</p>'}</div>`;
+      </div>`;
+  // Peu de colonnes : chacune s'élargit en proportion de son nombre de plats
+  // (flex-grow) et range ses cartes sur plusieurs rangs.
+  body.innerHTML = `${toolbar(tab, 'Plat', { search: true })}
+    ${items.length ? `<div class="dish-columns">${groups.map((g) => `
+      <section class="item-group" data-group style="flex-grow: ${g.items.length}">
+        <h3 class="group-title">${esc(g.name)} <small>${g.items.length}</small></h3>
+        <div class="card-grid">${g.items.map(card).join('')}</div>
+      </section>`).join('')}</div>` : '<p class="muted">Aucun plat.</p>'}`;
   bindSearch(body, tab);
   body.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;

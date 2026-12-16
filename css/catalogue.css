@@ -55,13 +55,23 @@
  * chaque ligne tient sur une ligne, le texte trop long est coupé par « … »
  * et complet au survol.
  */
-.ing-columns { columns: 250px; column-gap: 14px; }
-.ing-col { break-inside: avoid; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-.ing-col .group-title { margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; }
-.ing-col .group-title small { font-weight: 600; letter-spacing: 0; }
+/* Groupe (catégorie d'ingrédients, type de plat) : bordure légère pour bien
+   séparer deux groupes qui se suivent dans une même colonne. */
+.item-group { border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+.item-group .group-title { margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; }
+.item-group .group-title small { font-weight: 600; letter-spacing: 0; }
+.ing-columns { columns: 270px; column-gap: 14px; }
+.ing-col { break-inside: avoid; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .ing-card { min-height: 0; height: 88px; justify-content: center; }
 .ing-card > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ing-card .ccard-meta { display: block; min-height: 20px; }
 
 .nutri-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
 .form-grid details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+
+/*
+ * Plats : une colonne par type, largeur proportionnelle au nombre de plats
+ * (flex-grow posé en ligne), une carte de large au minimum.
+ */
+.dish-columns { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.dish-columns > .item-group { flex-basis: 260px; flex-shrink: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
