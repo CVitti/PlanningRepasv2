@@ -7,6 +7,7 @@
  *  3. Affichage de l'identifiant créé avec un bouton Copier.
  */
 
+import { logoSvg } from '../core/logo.js';
 import { esc, html, $ } from '../core/dom.js';
 import * as Creds from '../core/credentials.js';
 import * as Gist from '../core/gist.js';
@@ -30,7 +31,7 @@ export function showSetup(step, { message = '', gistId = '', onDone } = {}) {
   const card = $('.setup-card', wrap);
   const steps = `<ol class="setup-steps">${[1, 2, 3].map((n) =>
     `<li class="${n === step ? 'active' : n < step ? 'done' : ''}">${n}</li>`).join('')}</ol>`;
-  card.innerHTML = `<h1>🍽 Planning repas</h1>${steps}
+  card.innerHTML = `<h1 class="brand-title">${logoSvg()} Planning repas</h1>${steps}
     ${message ? `<p class="setup-msg">${esc(message)}</p>` : ''}<div class="setup-step"></div>`;
   const body = $('.setup-step', card);
   if (step === 1) stepToken(body);

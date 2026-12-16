@@ -13,6 +13,7 @@ import * as Gist from './core/gist.js';
 import { Storage } from './core/storage.js';
 import { mountSyncIndicator } from './core/sync-indicator.js';
 import { initTheme } from './core/theme.js';
+import { logoSvg } from './core/logo.js';
 import { icon } from './views/icons.js';
 import { openModal } from './core/modal.js';
 import { toastInfo, toastError } from './core/toast.js';
@@ -58,7 +59,7 @@ function showFatal(message, { retry = true } = {}) {
   const app = document.getElementById('app');
   app.innerHTML = '';
   const el = html(`<div class="setup"><div class="setup-card">
-      <h1>🍽 Planning repas</h1>
+      <h1 class="brand-title">${logoSvg()} Planning repas</h1>
       <p class="setup-msg">${esc(message)}</p>
       <div class="btn-row">
         ${retry ? '<button class="btn btn-primary" data-retry>Réessayer</button>' : ''}
@@ -160,7 +161,7 @@ function mountShell() {
   app.innerHTML = '';
   app.append(html(`<div class="shell">
     <header class="app-header">
-      <a class="brand" href="#/planning">🍽 <span>Planning repas</span></a>
+      <a class="brand" href="#/planning">${logoSvg()}<span>Planning repas</span></a>
       <nav class="main-nav">
         ${Object.entries(ROUTES).filter(([, r]) => r.tab !== false).map(([k, r]) =>
           `<a href="#/${k}" data-route="${k}">${r.label}</a>`).join('')}
