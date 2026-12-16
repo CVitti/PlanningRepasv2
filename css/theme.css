@@ -1,5 +1,5 @@
 /*
- * theme.css — Variables de couleurs des thèmes clair et sombre.
+ * theme.css — Variables de couleurs des thèmes (clair, variantes claires, sombre).
  * Accents pastel ; le thème actif est porté par <html data-theme="…">.
  */
 
@@ -52,6 +52,74 @@
   --act-view: #2f6fc0; --act-edit: #b06a00; --act-delete: #c23a3a; --act-lock: #7550c4;
   --act-copy: #19867b; --act-shop: #2c8a4b; --act-fav: #a87900; --act-neutral: #6b675f;
   color-scheme: light;
+}
+
+
+/*
+ * Variantes claires : elles ne redéfinissent que les surfaces, le texte et
+ * l'accent. Tout le reste (badges, couleurs d'action, plats répétés…) vient
+ * de :root, ce qui garde la même lisibilité que le thème clair de base.
+ */
+
+/* Sauge : vert de sauge doux */
+[data-theme="sauge"] {
+  --bg: #eef3ec; --surface: #fbfdfa; --surface-2: #e7efe3; --surface-3: #d9e5d3; --border: #cfdcc8;
+  --text: #243028; --text-muted: #62705c;
+  --accent: #9fceb0; --accent-strong: #2e7650; --accent-soft: #dcefe2; --info: #9fceb0;
+  --today: #cfe8d7; --passed-bg: #dfe6da;
+  --off-bg: repeating-linear-gradient(45deg, #e3eadf 0 8px, #edf2ea 8px 16px);
+  --b-neutral-bg: #dbe5d5; --b-neutral-fg: #2f3d2c;
+  --act-view: #2e7650;
+}
+
+/* Menthe : vert d'eau frais */
+[data-theme="menthe"] {
+  --bg: #edf5f3; --surface: #fafdfc; --surface-2: #e3efec; --surface-3: #d3e6e1; --border: #c7ddd7;
+  --text: #20302d; --text-muted: #5b726c;
+  --accent: #96d1c4; --accent-strong: #1f7566; --accent-soft: #d8efe9; --info: #96d1c4;
+  --today: #c9e8e0; --passed-bg: #dde7e4;
+  --off-bg: repeating-linear-gradient(45deg, #e1ebe8 0 8px, #ebf3f1 8px 16px);
+  --b-neutral-bg: #d6e6e1; --b-neutral-fg: #28403b; --act-view: #1f7566;
+}
+
+/* Brume : bleu-gris très doux */
+[data-theme="brume"] {
+  --bg: #eef2f5; --surface: #fbfcfd; --surface-2: #e6ecf0; --surface-3: #d8e1e8; --border: #ccd7df;
+  --text: #24303a; --text-muted: #61707c;
+  --accent: #a9c3d6; --accent-strong: #3a6683; --accent-soft: #dde9f1; --info: #a9c3d6;
+  --today: #cfe0ec; --passed-bg: #e0e6ea;
+  --off-bg: repeating-linear-gradient(45deg, #e3e9ed 0 8px, #edf1f4 8px 16px);
+  --b-neutral-bg: #dae3ea; --b-neutral-fg: #2d3c48; --act-view: #3a6683;
+}
+
+/* Lavande : violet poudré */
+[data-theme="lavande"] {
+  --bg: #f2f0f7; --surface: #fcfbfe; --surface-2: #ebe7f3; --surface-3: #dfd9ec; --border: #d6cfe5;
+  --text: #2b2638; --text-muted: #6c6580;
+  --accent: #c3b4e6; --accent-strong: #5d47a0; --accent-soft: #e9e3f7; --info: #c3b4e6;
+  --today: #ddd3f3; --passed-bg: #e5e2ec;
+  --off-bg: repeating-linear-gradient(45deg, #e8e5ef 0 8px, #f0eef5 8px 16px);
+  --b-neutral-bg: #e2dded; --b-neutral-fg: #3a3350; --act-view: #5d47a0;
+}
+
+/* Pêche : abricot doux et chaleureux */
+[data-theme="peche"] {
+  --bg: #f8f1ec; --surface: #fffcfa; --surface-2: #f4e8e0; --surface-3: #ecdccf; --border: #e6d3c5;
+  --text: #3a2b24; --text-muted: #80685b;
+  --accent: #f1bfa0; --accent-strong: #a8532a; --accent-soft: #fbe6d9; --info: #f1bfa0;
+  --today: #f8d9c4; --passed-bg: #ece3dc;
+  --off-bg: repeating-linear-gradient(45deg, #f0e6de 0 8px, #f7efe9 8px 16px);
+  --b-neutral-bg: #eedfd4; --b-neutral-fg: #4a362b; --act-view: #a8532a;
+}
+
+/* Rose poudré : vieux rose discret */
+[data-theme="rose"] {
+  --bg: #f7f0f1; --surface: #fefbfb; --surface-2: #f2e6e8; --surface-3: #e9d8db; --border: #e2ced2;
+  --text: #36282b; --text-muted: #7b6367;
+  --accent: #e3b3bd; --accent-strong: #9a4558; --accent-soft: #f7e2e7; --info: #e3b3bd;
+  --today: #f3d6dd; --passed-bg: #ebe2e3;
+  --off-bg: repeating-linear-gradient(45deg, #efe5e6 0 8px, #f6eeef 8px 16px);
+  --b-neutral-bg: #ecdde0; --b-neutral-fg: #4a3338; --act-view: #9a4558;
 }
 
 /*

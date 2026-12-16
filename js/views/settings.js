@@ -13,7 +13,7 @@ import { confirmDialog } from '../core/modal.js';
 import { toastSuccess, toastError } from '../core/toast.js';
 import { Storage } from '../core/storage.js';
 import * as Creds from '../core/credentials.js';
-import { getThemeChoice, setThemeChoice } from '../core/theme.js';
+import { getThemeChoice, setThemeChoice, THEMES } from '../core/theme.js';
 import { SLOT_LABELS } from '../model/defaults.js';
 import { windowInfo, oldestKeptKey } from '../model/week.js';
 import { importFileContent } from '../model/document.js';
@@ -27,6 +27,23 @@ const dowSelect = (name, value) => `<select name="${name}">${DOW_ORDER.map((d) =
   `<option value="${d}" ${d === value ? 'selected' : ''}>${DOW_LONG[d]}</option>`).join('')}</select>`;
 const slotSelect = (name, value) => `<select name="${name}">${['midi', 'soir'].map((s) =>
   `<option value="${s}" ${s === value ? 'selected' : ''}>${SLOT_LABELS[s]}</option>`).join('')}</select>`;
+
+/**
+ * Bouton de choix du thème, peint aux couleurs du thème qu'il représente
+ * (fond, surface, accent, texte) pour en donner un aperçu sans l'appliquer.
+ * « Automatique » est coupé en deux : clair d'un côté, sombre de l'autre.
+ * Les couleurs viennent de THEMES (constantes), pas d'une saisie.
+ */
+function themeChip(id, label, current, t) {
+  const vars = t
+    ? `--t-bg:${t.bg};--t-surface:${t.surface};--t-accent:${t.accent};--t-strong:${t.strong};--t-text:${t.text}`
+    : '';
+  const swatches = t
+    ? `<span class="theme-swatches"><i style="background:${t.surface}"></i><i style="background:${t.accent}"></i><i style="background:${t.strong}"></i></span>`
+    : '<span class="theme-swatches"><i class="half"></i></span>';
+  return `<button class="theme-chip ${t ? '' : 'theme-auto'} ${current === id ? 'active' : ''}" style="${vars}"
+      data-theme-choice="${id}" aria-pressed="${current === id}">${swatches}<span class="theme-name">${label}</span></button>`;
+}
 
 export function renderSettings(root) {
   const s = Storage.get('settings');
@@ -62,8 +79,7 @@ export function renderSettings(root) {
 
       <div class="panel">
         <h2>Thème <small class="muted">(propre à cet appareil)</small></h2>
-        <div class="chips">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, l]) =>
-          `<button class="chip ${theme === k ? 'active' : ''}" data-theme-choice="${k}">${l}</button>`).join('')}</div>
+        <div class="theme-picker">${themeChip('auto', 'Automatique', theme)}${THEMES.map((t) => themeChip(t.id, t.label, theme, t)).join('')}</div>
       </div>
 
       <div class="panel">

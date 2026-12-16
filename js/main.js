@@ -168,7 +168,8 @@ function mountShell() {
     </header>
     <main id="view"></main>
   </div>`));
-  $('#theme-toggle').addEventListener('click', toggleTheme);
+  // Re-rendu : les réglages affichent le thème sélectionné.
+  $('#theme-toggle').addEventListener('click', () => { toggleTheme(); scheduleRender(); });
   mountSyncIndicator(() => Storage.flush());
   if (!listening) {
     Storage.onChange(scheduleRender);
