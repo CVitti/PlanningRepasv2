@@ -61,14 +61,14 @@
   text-transform: uppercase;
   letter-spacing: .04em;
 }
-.pgrid-head > div { padding: 10px 12px; }
+.pgrid-head > div { padding: 10px 12px; text-align: center; }
 .pgrid-row { border-bottom: 1px solid var(--border); }
 .pgrid-row:last-child { border-bottom: 0; }
 /* Jour en cours : liseré et nom du jour ; le fond ne colore que la case du
    prochain repas à venir (.slot.next). */
 .pgrid-row.today { box-shadow: inset 4px 0 0 var(--accent-strong); }
 .pgrid-row.today .pday span { color: var(--accent-strong); }
-.pday { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; }
+.pday { padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .pday span { font-weight: 700; }
 .pday small { color: var(--text-muted); }
 .day-kcal { margin-top: 4px; font-style: normal; font-size: .78rem; font-weight: 600; color: var(--text); }
@@ -131,7 +131,11 @@
   justify-content: center;
   gap: 2px;
   padding: 8px 10px;
-  padding-right: 34px;
+  /* Marges égales des deux côtés pour un texte centré qui ne passe pas sous
+     le verrou (en haut à droite). */
+  padding-inline: 30px;
+  align-items: center;
+  text-align: center;
   border-radius: 10px;
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -236,6 +240,14 @@
 }
 
 /* Très grands écrans : plus d'air dans la grille. */
+/*
+ * Grands écrans : le tableau est plafonné pour éviter des cases très larges
+ * et presque vides ; la place libérée va à la liste des plats.
+ */
+@media (min-width: 1800px) {
+  .planning-page { grid-template-columns: minmax(620px, 1100px) minmax(300px, 1fr); }
+}
+
 @media (min-width: 2400px) {
   .slot { min-height: 86px; }
   .dish-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
