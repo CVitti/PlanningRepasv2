@@ -1,6 +1,5 @@
 /*
- * logo.js — Logo de l'application : assiette entre une fourchette et un
- * couteau, dessiné au trait.
+ * logo.js — Logo de l'application : un bol fumant, dessiné au trait.
  *
  * Un seul dessin sert à deux usages :
  * - le logo du header, en currentColor, qui prend donc la couleur du thème ;
@@ -12,10 +11,8 @@
 
 /** Tracés en coordonnées 0–24. */
 const GLYPH = `
-  <circle cx="12" cy="12" r="5.2"/>
-  <circle cx="12" cy="12" r="2.5" stroke-width="1.4"/>
-  <path d="M1.6 3v4a1.9 1.9 0 0 0 3.8 0V3M3.5 9v12"/>
-  <path d="M22.2 21V3c-1.7 1-2.6 3.3-2.6 6V13h2.6"/>`;
+  <path d="M3.5 12h17a8.5 8.5 0 0 1-17 0z"/>
+  <path d="M8 8.5c-1-1.1 1-2.2 0-3.4M12 8.5c-1-1.1 1-2.2 0-3.4M16 8.5c-1-1.1 1-2.2 0-3.4"/>`;
 
 const ATTRS = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
 
