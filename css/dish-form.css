@@ -48,7 +48,6 @@
   cursor: grab;
   font-size: .85rem;
 }
-.ing-chip small { color: var(--text-muted); }
 .ing-chip:hover { border-color: var(--accent); }
 .ing-chip.used { opacity: .35; cursor: not-allowed; }
 
