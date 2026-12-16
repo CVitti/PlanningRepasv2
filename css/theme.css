@@ -27,7 +27,8 @@
   --free: #0a86a8;
   --off-bg: repeating-linear-gradient(45deg, #ecebe7 0 8px, #f4f3ef 8px 16px);
   --passed-filter: grayscale(1);
-  --passed-opacity: .45;
+  --passed-opacity: .4;
+  --passed-bg: #e7e4dd;
   --today: #d6e5fa;
   --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .05);
   --shadow-lg: 0 10px 40px rgba(0, 0, 0, .18);
@@ -81,6 +82,7 @@
   --off-bg: repeating-linear-gradient(45deg, #202227 0 8px, #2a2d34 8px 16px);
   --passed-filter: grayscale(1);
   --passed-opacity: .4;
+  --passed-bg: #1c1e23;
   --today: #29446f;
   --shadow: 0 1px 2px rgba(0, 0, 0, .45);
   --shadow-lg: 0 10px 40px rgba(0, 0, 0, .6);
