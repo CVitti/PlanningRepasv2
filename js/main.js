@@ -12,7 +12,8 @@ import * as Creds from './core/credentials.js';
 import * as Gist from './core/gist.js';
 import { Storage } from './core/storage.js';
 import { mountSyncIndicator } from './core/sync-indicator.js';
-import { initTheme, toggleTheme } from './core/theme.js';
+import { initTheme } from './core/theme.js';
+import { icon } from './views/icons.js';
 import { openModal } from './core/modal.js';
 import { toastInfo, toastError } from './core/toast.js';
 import { parseDocument } from './model/document.js';
@@ -29,7 +30,8 @@ const ROUTES = {
   planning: { label: 'Planning', render: renderPlanning, mobile: true },
   courses: { label: 'Courses', render: renderShopping, mobile: true },
   catalogue: { label: 'Catalogue', render: renderCatalogue, mobile: false },
-  reglages: { label: 'Réglages', render: renderSettings, mobile: false },
+  // Pas d'onglet : on y accède par la roue dentée du header.
+  reglages: { label: 'Réglages', render: renderSettings, mobile: false, tab: false },
 };
 
 let listening = false;
@@ -158,18 +160,17 @@ function mountShell() {
     <header class="app-header">
       <a class="brand" href="#/planning">🍽 <span>Planning repas</span></a>
       <nav class="main-nav">
-        ${Object.entries(ROUTES).map(([k, r]) =>
+        ${Object.entries(ROUTES).filter(([, r]) => r.tab !== false).map(([k, r]) =>
           `<a href="#/${k}" data-route="${k}" class="${r.mobile ? '' : 'desktop-only'}">${r.label}</a>`).join('')}
       </nav>
       <div class="header-right">
         <span id="sync" class="sync" aria-live="polite"></span>
-        <button class="icon-btn" id="theme-toggle" title="Changer de thème" aria-label="Changer de thème">🌓</button>
+        <a class="icon-btn settings-btn desktop-only" href="#/reglages" data-route="reglages"
+          title="Réglages" aria-label="Réglages">${icon('gear')}</a>
       </div>
     </header>
     <main id="view"></main>
   </div>`));
-  // Re-rendu : les réglages affichent le thème sélectionné.
-  $('#theme-toggle').addEventListener('click', () => { toggleTheme(); scheduleRender(); });
   mountSyncIndicator(() => Storage.flush());
   if (!listening) {
     Storage.onChange(scheduleRender);
@@ -187,7 +188,7 @@ function renderRoute() {
   const view = document.getElementById('view');
   if (!view) return;
   const { name, sub } = currentRoute();
-  for (const a of document.querySelectorAll('.main-nav a')) {
+  for (const a of document.querySelectorAll('.app-header [data-route]')) {
     a.classList.toggle('active', a.dataset.route === name);
   }
   const route = ROUTES[name];
