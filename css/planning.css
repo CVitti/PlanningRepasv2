@@ -23,14 +23,16 @@
   gap: 10px;
   margin-bottom: 12px;
 }
+.planning-toolbar .toolbar-left { grid-column: 1; justify-self: end; }
 .planning-toolbar .week-nav { grid-column: 2; justify-content: center; }
 .planning-toolbar .toolbar-actions { grid-column: 3; justify-self: end; flex-wrap: wrap; justify-content: flex-end; }
 /* Tableau étroit : pas la place de centrer, la barre repasse sur une ligne. */
 @container (max-width: 880px) {
   .planning-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .planning-toolbar .toolbar-left { order: 3; }
 }
 .week-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.week-title { display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
+.week-title { display: flex; flex-direction: column; align-items: center; padding: 0 8px; min-width: 10.5em; }
 .week-tag { font-size: .75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
 .week-tag.current { color: var(--accent-strong); font-weight: 700; }
 .toolbar-actions { display: flex; gap: 8px; }

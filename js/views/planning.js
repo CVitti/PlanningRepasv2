@@ -67,18 +67,30 @@ const rerender = () => renderPlanning(document.getElementById('view'));
 
 /* ---------- Barre de navigation entre semaines ---------- */
 
+/*
+ * Navigation : « Précédente » et « Suivante » sont toujours présents
+ * (désactivés en bout de plage) et le titre a une largeur minimale, pour
+ * que rien ne bouge d'une semaine à l'autre. Le retour à la semaine
+ * courante est un bouton à part (currentWeekBtn), placé hors de ce bloc.
+ */
 function weekNav(ctx) {
   const { settings } = ctx;
   const canPrev = weekOffset > -settings.weeksBefore;
   const canNext = weekOffset < settings.weeksAfter;
   const tag = weekOffset === 0 ? 'Semaine courante' : weekOffset < 0 ? 'Semaine passée' : 'Semaine à venir';
   return `<div class="week-nav">
-      ${canPrev ? '<button class="btn btn-ghost" data-nav="-1">‹ Précédente</button>' : ''}
+      <button class="btn btn-ghost" data-nav="-1" ${canPrev ? '' : 'disabled'}>‹ Précédente</button>
       <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
         <strong title="${esc(weekLabel(ctx.week))}">${esc(weekDates(ctx.week))}</strong></div>
-      ${weekOffset !== 0 ? '<button class="btn btn-tinted act-view" data-nav="0" title="Revenir à la semaine courante">Semaine courante</button>' : ''}
-      ${canNext ? '<button class="btn btn-ghost" data-nav="1">Suivante ›</button>' : ''}
+      <button class="btn btn-ghost" data-nav="1" ${canNext ? '' : 'disabled'}>Suivante ›</button>
     </div>`;
+}
+
+/** Retour à la semaine courante (rien quand on y est déjà). */
+function currentWeekBtn() {
+  return weekOffset !== 0
+    ? '<button class="btn btn-tinted act-view current-week" data-nav="0" title="Revenir à la semaine courante">Semaine courante</button>'
+    : '';
 }
 
 function handleNav(e) {
@@ -120,6 +132,7 @@ function renderDesktop(ctx) {
   const el = html(`<div class="planning-page">
       <section class="planning-main">
         <div class="planning-toolbar">
+          <div class="toolbar-left">${currentWeekBtn()}</div>
           ${weekNav(ctx)}
           <div class="toolbar-actions">
             ${P.weekHasLocks(week) ? actBtn('unlock', 'Tout déverrouiller', { act: 'unlock-all', cls: 'act-lg' }) : ''}
@@ -424,6 +437,7 @@ function renderMobile(ctx) {
   const nextSlot = nextSlotId(ctx);
   const el = html(`<div class="planning-mobile">
       ${weekNav(ctx)}
+      ${currentWeekBtn()}
       ${week.days.map((day) => {
         const slots = SLOTS.filter((s) => day.slots[s]);
         if (!slots.length) return '';
