@@ -9,8 +9,8 @@
  */
 
 const KEY = 'planningRepas.theme';
-// Dernier thème clair choisi : c'est lui qu'utilisent « auto » (système en
-// clair) et la bascule rapide du header, pour ne pas perdre la variante.
+// Dernier thème clair choisi : c'est lui qu'utilise « auto » quand le
+// système est en clair, pour ne pas perdre la variante.
 const LIGHT_KEY = 'planningRepas.lightTheme';
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -56,11 +56,6 @@ export function setThemeChoice(choice) {
   localStorage.setItem(KEY, choice);
   if (LIGHT_IDS.includes(choice)) localStorage.setItem(LIGHT_KEY, choice);
   apply();
-}
-
-/** Bascule rapide depuis le header : sombre ↔ dernier thème clair choisi. */
-export function toggleTheme() {
-  setThemeChoice(document.documentElement.dataset.theme === 'dark' ? lightTheme() : 'dark');
 }
 
 export function initTheme() {

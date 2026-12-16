@@ -70,11 +70,11 @@ données sont synchronisées entre tes appareils via un **Gist GitHub privé**.
 - Quantité, unité, catégorie et magasin sont modifiables sur place.
 - Suppression d'un article ou de tous les articles cochés.
 
-**Réglages** :
+**Réglages** (roue dentée en haut à droite, sur ordinateur) :
 - fenêtre du planning, avec le nombre de repas calculé en direct ;
 - heures de dépassement des créneaux ;
 - nombre de semaines consultables ;
-- thème clair (Clair, Sauge, Menthe, Brume, Lavande, Pêche, Rose poudré), sombre ou automatique ; la bascule rapide 🌓 alterne entre le sombre et le dernier thème clair choisi ;
+- thème clair (Clair, Sauge, Menthe, Brume, Lavande, Pêche, Rose poudré), sombre ou automatique ;
 - export d'une sauvegarde ;
 - **import d'un fichier** (sauvegarde de ce site ou fichier de l'ancien site,
   converti automatiquement) ;

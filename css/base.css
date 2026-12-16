@@ -118,6 +118,11 @@ label.btn { position: relative; }
 }
 .icon-btn:hover { background: var(--surface-3); color: var(--text); }
 .icon-btn small { font-size: .7rem; margin-left: 2px; }
+/* Accès aux réglages (roue dentée du header), surligné sur la page Réglages
+   comme un onglet actif. */
+.settings-btn { width: 36px; height: 36px; border-radius: 999px; }
+.settings-btn .ico { width: 20px; height: 20px; }
+.settings-btn.active { background: var(--accent-soft); color: var(--accent-strong); }
 
 .link-btn { border: 0; background: none; color: var(--accent-strong); text-decoration: underline; cursor: pointer; font: inherit; }
 
