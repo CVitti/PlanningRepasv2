@@ -16,7 +16,7 @@ import * as S from '../model/shopping.js';
 import { defaultCategoryId, findById, mapById, sorted, upsert, remove } from '../model/catalog.js';
 import { unitOptions, categoryOptions, storeOptions, storeVars } from './widgets.js';
 import { openSimpleForm } from './simple-form.js';
-import { actBtn } from './icons.js';
+import { actBtn, icon } from './icons.js';
 
 let selectedWeekOffset = null;
 
@@ -28,8 +28,8 @@ export function renderShopping(root) {
   const checkedCount = items.filter((i) => i.checked).length;
   const el = html(`<div class="shopping ${mobile ? 'is-mobile' : ''}">
       <section class="shop-side">
-        ${importCard()}
-        ${addCard(mobile)}
+        ${mobile ? '' : importCard()}
+        ${mobile ? '' : addCard()}
         ${favoritesCard()}
       </section>
       <section class="shop-list">
@@ -37,7 +37,7 @@ export function renderShopping(root) {
           <h2>Liste de courses <small class="muted">${items.length - checkedCount} à acheter · ${checkedCount} coché(s)</small></h2>
           ${items.length ? `<div class="btn-row">
             <label class="check"><input type="checkbox" data-check-all ${checkedCount === items.length ? 'checked' : ''}> Tout cocher</label>
-            <button class="btn btn-ghost btn-small" data-act="delete-checked" ${checkedCount ? '' : 'disabled'}>Supprimer les cochés</button>
+            <button class="btn btn-small ${checkedCount ? 'btn-tinted act-delete' : 'btn-ghost'}" data-act="delete-checked" ${checkedCount ? '' : 'disabled'}>${checkedCount ? icon('trash') : ''} Supprimer les cochés</button>
           </div>` : ''}
         </div>
         ${items.length ? S.groupItems(items).map((g) => storeGroup(g, mobile)).join('')
@@ -75,9 +75,11 @@ function importCard() {
     </div>`;
 }
 
-function addCard(mobile) {
+// Import et ajout d'article : ordinateur uniquement (le téléphone sert à
+// consulter et cocher la liste).
+function addCard() {
   const names = [...new Set([...sorted('ingredients'), ...sorted('favorites')].map((x) => x.name))];
-  return `<details class="panel" ${mobile ? '' : 'open'}>
+  return `<details class="panel" open>
       <summary><h3>Ajouter un article</h3></summary>
       <form class="form add-item" autocomplete="off" data-add>
         <label>Nom * <input name="name" list="shop-names" required></label>
