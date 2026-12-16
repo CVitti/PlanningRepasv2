@@ -1,6 +1,6 @@
 /*
- * mobile.css — Affichage téléphone (≤ 760 px) : seuls le planning (en
- * consultation) et la liste de courses sont accessibles.
+ * mobile.css — Affichage téléphone (≤ 760 px, ou tactile à l'horizontale) :
+ * seuls le planning (en consultation) et la liste de courses sont accessibles.
  */
 
 /* Planning mobile (cartes par jour), utilisé quelle que soit la largeur
@@ -37,7 +37,7 @@
 .mslot-go { color: var(--text-muted); font-size: 1.2rem; }
 .mslot[data-key] { cursor: pointer; }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   .desktop-only { display: none !important; }
   .app-header { gap: 10px; padding: 0 10px; }
   .brand span { display: none; }
@@ -72,7 +72,7 @@
   #toasts { left: 10px; right: 10px; bottom: 10px; max-width: none; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   /* Détail d'un plat : la quantité garde sa largeur, le tableau défile. */
   .nutri td.qty { min-width: 170px; }
 }

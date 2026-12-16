@@ -61,5 +61,10 @@ export function fmtQty(qty, unit) {
 }
 
 /** Vrai quand l'affichage est en mode mobile (consultation seule). */
-export const mobileQuery = window.matchMedia('(max-width: 760px)');
+/*
+ * Mode téléphone : écran étroit, ou écran tactile de faible hauteur (un
+ * téléphone tenu à l'horizontale dépasse 760 px de large). La même requête
+ * est reprise dans mobile.css : les garder identiques.
+ */
+export const mobileQuery = window.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px)');
 export const isMobile = () => mobileQuery.matches;
