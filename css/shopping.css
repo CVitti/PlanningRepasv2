@@ -10,20 +10,11 @@
   align-items: start;
 }
 .shop-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 76px; }
-.import-row { display: flex; flex-direction: column; gap: 8px; }
-/* Semaines proposées sous forme de liste : libellés jamais tronqués. */
-.week-option {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: .9rem;
-}
-.week-option input { margin-top: 3px; }
-.week-option.active { border-color: var(--accent); background: var(--accent-soft); }
+/* Import : une seule semaine affichée entre deux flèches. */
+.import-week { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.import-week .btn { font-size: 1.2rem; line-height: 1; padding: 6px 14px; }
+.import-week .week-title { flex: 1; min-width: 0; }
+.import-btn { width: 100%; }
 .add-item select { width: 100%; }
 
 .fav-list { display: flex; flex-wrap: wrap; gap: 6px; }
