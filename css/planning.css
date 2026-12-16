@@ -88,17 +88,19 @@
 }
 .slot > .btn-free, .slot > .muted { align-self: center; }
 .slot.slot-off { background: var(--off-bg); }
-.slot.next { background: var(--today); }
-/* La carte d'un plat (hors portions manquantes) laisse voir ce fond, sinon
-   seul le pourtour de la case serait coloré. */
-.slot.next > .pcard:not(.dish-warn) { background: transparent; }
 /*
- * Créneau dépassé : fond de case plus sombre (--passed-bg), carte sans fond,
- * contenu grisé et estompé. Le bouton de verrou reste lisible et le survol
- * ravive la carte pour pouvoir agir.
+ * Prochain repas : le fond --today est porté par la carte elle-même (à
+ * l'intérieur de sa bordure), la case restant neutre. Une case encore vide
+ * garde ce fond, sinon le prochain repas ne serait plus repérable.
+ */
+.slot.next > .pcard { background: var(--today); }
+.slot.next:not(:has(> .pcard)) { background: var(--today); }
+/*
+ * Créneau dépassé : fond de case plus sombre (--passed-bg), contenu grisé et
+ * estompé. Le bouton de verrou reste lisible et le survol ravive la carte
+ * pour pouvoir agir.
  */
 .slot.passed { background: var(--passed-bg); }
-.slot.passed > .pcard { background: transparent; }
 .slot.passed > :not(.lock-btn) {
   filter: var(--passed-filter);
   opacity: var(--passed-opacity);
@@ -144,7 +146,9 @@
   align-items: center;
   text-align: center;
   border-radius: 10px;
-  background: var(--surface-2);
+  /* Fond transparent : seule la bordure dessine la carte ; le fond est
+     réservé au prochain repas (.slot.next) et aux portions manquantes. */
+  background: transparent;
   border: 1px solid var(--border);
   cursor: grab;
   min-width: 0;
