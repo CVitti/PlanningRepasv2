@@ -96,6 +96,9 @@ function handleNav(e) {
  * d'aujourd'hui, dont l'heure limite n'est pas encore passée.
  */
 function nextSlotId(ctx) {
+  // Seule la semaine courante contient le prochain repas : rien à mettre en
+  // avant dans les semaines passées ou à venir.
+  if (weekOffset !== 0) return null;
   const today = toKey(ctx.now);
   for (const day of ctx.week.days) {
     if (day.key < today) continue;
@@ -112,13 +115,15 @@ function renderDesktop(ctx) {
   const { week, now } = ctx;
   const today = toKey(now);
   ctx.nextSlot = nextSlotId(ctx);
+  // Boutons de la barre en icônes seules (libellé au survol) : la barre ne
+  // bouge pas quand « Tout déverrouiller » apparaît après un verrouillage.
   const el = html(`<div class="planning-page">
       <section class="planning-main">
         <div class="planning-toolbar">
           ${weekNav(ctx)}
           <div class="toolbar-actions">
-            ${P.weekHasLocks(week) ? `<button class="btn btn-tinted act-lock" data-act="unlock-all">${icon('unlock')} Tout déverrouiller</button>` : ''}
-            <button class="btn btn-tinted act-delete" data-act="clear-week">${icon('trash')} Vider la semaine</button>
+            ${P.weekHasLocks(week) ? actBtn('unlock', 'Tout déverrouiller', { act: 'unlock-all', cls: 'act-lg' }) : ''}
+            ${actBtn('delete', 'Vider la semaine', { act: 'clear-week', cls: 'act-lg' })}
           </div>
         </div>
         <div class="pgrid" role="grid">
