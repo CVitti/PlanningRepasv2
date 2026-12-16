@@ -41,7 +41,7 @@ export function openIngredientForm(ing = null, { copy = false } = {}) {
       </label>
       <label>Catégorie <select name="categoryId">${categoryOptions(draft.categoryId)}</select></label>
       <label>Magasin <select name="storeId">${storeOptions(draft.storeId)}</select></label>
-      <details class="span-2" ${draft.nutrition ? 'open' : ''}>
+      <details class="span-2" ${!ing || draft.nutrition ? 'open' : ''}>
         <summary>Valeurs nutritionnelles</summary>
         <p class="muted small">Un champ vide signifie « inconnu » ; 0 est une vraie valeur.</p>
         <div class="nutri-fields">
