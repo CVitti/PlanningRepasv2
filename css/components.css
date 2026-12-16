@@ -255,6 +255,17 @@ ol.recipe li { padding: 6px 10px; background: var(--surface-2); border-radius: 8
 .act-shop { --k: var(--act-shop); }
 .act-fav { --k: var(--act-fav); }
 .act-neutral { --k: var(--act-neutral); }
+
+/* Bouton texte aux couleurs d'une action (ex. « Tout déverrouiller » en
+   couleur verrou, « Vider la semaine » en couleur suppression). */
+.btn.btn-tinted {
+  border-color: color-mix(in srgb, var(--k) 45%, var(--border));
+  background: color-mix(in srgb, var(--k) 12%, var(--surface));
+  color: var(--k);
+  font-weight: 600;
+}
+.btn.btn-tinted:hover:not(:disabled) { background: color-mix(in srgb, var(--k) 26%, var(--surface)); border-color: var(--k); }
+.btn.btn-tinted .ico { width: 16px; height: 16px; vertical-align: -3px; }
 .btn .ico { width: 16px; height: 16px; }
 .equiv-row { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .equiv-row input { width: 120px; }

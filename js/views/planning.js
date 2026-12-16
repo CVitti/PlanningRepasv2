@@ -117,8 +117,8 @@ function renderDesktop(ctx) {
         <div class="planning-toolbar">
           ${weekNav(ctx)}
           <div class="toolbar-actions">
-            ${P.weekHasLocks(week) ? `<button class="btn btn-ghost" data-act="unlock-all">${icon('unlock')} Tout déverrouiller</button>` : ''}
-            <button class="btn btn-ghost" data-act="clear-week">Vider la semaine</button>
+            ${P.weekHasLocks(week) ? `<button class="btn btn-tinted act-lock" data-act="unlock-all">${icon('unlock')} Tout déverrouiller</button>` : ''}
+            <button class="btn btn-tinted act-delete" data-act="clear-week">${icon('trash')} Vider la semaine</button>
           </div>
         </div>
         <div class="pgrid" role="grid">
