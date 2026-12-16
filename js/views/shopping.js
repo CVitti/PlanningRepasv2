@@ -11,7 +11,7 @@ import { confirmDialog } from '../core/modal.js';
 import { newId } from '../core/ids.js';
 import { toastSuccess, toastError, toastInfo } from '../core/toast.js';
 import { Storage } from '../core/storage.js';
-import { availableWeeks, weekLabel } from '../model/week.js';
+import { availableWeeks, weekDates } from '../model/week.js';
 import * as S from '../model/shopping.js';
 import { defaultCategoryId, findById, mapById, sorted, upsert, remove } from '../model/catalog.js';
 import { unitOptions, categoryOptions, storeOptions, storeVars } from './widgets.js';
@@ -59,22 +59,31 @@ export function renderShopping(root) {
 
 function importCard() {
   // Seules la semaine courante et les suivantes sont proposées à l'import.
-  const weeks = availableWeeks(Storage.get('settings')).filter((w) => w.offset >= 0);
-  const offsets = weeks.map((w) => w.offset);
+  const offsets = importOffsets();
   // Par défaut : la semaine qui suit la semaine courante.
   if (!offsets.includes(selectedWeekOffset)) selectedWeekOffset = offsets.includes(1) ? 1 : 0;
-  const tag = (o) => (o === 0 ? 'Semaine courante' : o === 1 ? 'Semaine suivante' : o === -1 ? 'Semaine précédente'
-    : o < 0 ? `Il y a ${-o} semaines` : `Dans ${o} semaines`);
+  const w = availableWeeks(Storage.get('settings')).find((x) => x.offset === selectedWeekOffset);
+  const o = selectedWeekOffset;
+  const tag = o === 0 ? 'Semaine courante' : o === 1 ? 'Semaine suivante' : `Dans ${o} semaines`;
+  const canPrev = offsets.includes(o - 1);
+  const canNext = offsets.includes(o + 1);
+  // Une seule semaine affichée, parcourue avec les flèches : plus compact
+  // qu'une carte par semaine. Les flèches sont désactivées aux limites.
   return `<div class="panel">
       <h3>Importer une semaine</h3>
-      <div class="import-row" role="radiogroup" aria-label="Semaine à importer">
-        ${weeks.map((w) => `<label class="week-option ${w.offset === selectedWeekOffset ? 'active' : ''}">
-          <input type="radio" name="import-week" value="${w.offset}" data-import-week ${w.offset === selectedWeekOffset ? 'checked' : ''}>
-          <span><strong>${esc(tag(w.offset))}</strong><br>${esc(weekLabel(w.week))}</span></label>`).join('')}
-        <button class="btn btn-primary" data-act="import">Importer</button>
+      <div class="import-week" aria-label="Semaine à importer">
+        <button class="btn btn-ghost" data-act="import-week" data-step="-1" ${canPrev ? '' : 'disabled'}
+          title="Semaine précédente" aria-label="Semaine précédente">‹</button>
+        <div class="week-title" aria-live="polite"><span class="week-tag ${o === 0 ? 'current' : ''}">${tag}</span>
+          <strong>${w ? esc(weekDates(w.week)) : '—'}</strong></div>
+        <button class="btn btn-ghost" data-act="import-week" data-step="1" ${canNext ? '' : 'disabled'}
+          title="Semaine suivante" aria-label="Semaine suivante">›</button>
       </div>
+      <button class="btn btn-primary import-btn" data-act="import">Importer</button>
     </div>`;
 }
+
+const importOffsets = () => availableWeeks(Storage.get('settings')).map((w) => w.offset).filter((o) => o >= 0);
 
 // Import et ajout d'article : ordinateur uniquement (le téléphone sert à
 // consulter et cocher la liste).
@@ -181,7 +190,6 @@ function favoriteForm(fav, preset = null) {
 function bind(el) {
   el.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.matches('[data-import-week]')) { selectedWeekOffset = Number(t.value); rerender(); return; }
     if (t.matches('[data-check]')) { S.setChecked([t.closest('[data-id]').dataset.id], t.checked); return; }
     if (t.matches('[data-check-group]')) {
       const ids = $$(`[data-group="${t.dataset.checkGroup}"] [data-id]`, el).map((r) => r.dataset.id);
@@ -233,6 +241,11 @@ function bind(el) {
     const id = e.target.closest('[data-id]')?.dataset.id;
     const favId = e.target.closest('[data-fav]')?.dataset.fav;
     switch (act) {
+      case 'import-week': {
+        const next = selectedWeekOffset + Number(e.target.closest('[data-step]').dataset.step);
+        if (importOffsets().includes(next)) { selectedWeekOffset = next; rerender(); }
+        break;
+      }
       case 'import': {
         const w = availableWeeks(Storage.get('settings')).find((x) => x.offset === selectedWeekOffset);
         if (!w) return;
