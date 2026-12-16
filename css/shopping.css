@@ -69,9 +69,10 @@
   text-transform: uppercase;
   letter-spacing: .04em;
   color: var(--text-muted);
-  padding: 4px 0;
+  padding: 4px 0 6px;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 4px;
+  /* Un peu d'air entre la catégorie et son premier article. */
+  margin-bottom: 10px;
 }
 
 .item {
