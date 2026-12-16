@@ -60,7 +60,9 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 .sync-ok { color: var(--success); }
 .sync-error { color: var(--error-strong); cursor: pointer; font-weight: 600; }
 
-#view { padding: 20px; }
+/* Contenu limité en largeur et centré : sur très grand écran (3440 px),
+   les pages restent lisibles au lieu de s'étirer d'un bord à l'autre. */
+#view { padding: 20px; max-width: 1840px; margin: 0 auto; }
 
 .app-footer {
   text-align: right;
