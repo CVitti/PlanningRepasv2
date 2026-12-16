@@ -74,7 +74,7 @@ données sont synchronisées entre tes appareils via un **Gist GitHub privé**.
 - fenêtre du planning, avec le nombre de repas calculé en direct ;
 - heures de dépassement des créneaux ;
 - nombre de semaines consultables ;
-- thème clair, sombre ou automatique ;
+- thème clair (Clair, Sauge, Menthe, Brume, Lavande, Pêche, Rose poudré), sombre ou automatique ; la bascule rapide 🌓 alterne entre le sombre et le dernier thème clair choisi ;
 - export d'une sauvegarde ;
 - **import d'un fichier** (sauvegarde de ce site ou fichier de l'ancien site,
   converti automatiquement) ;

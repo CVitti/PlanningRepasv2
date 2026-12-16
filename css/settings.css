@@ -19,6 +19,59 @@
   font-weight: 600;
 }
 
+
+/*
+ * Choix du thème : chaque bouton est peint aux couleurs de son thème
+ * (variables --t-* posées en ligne par settings.js) pour donner un aperçu.
+ * Le thème sélectionné est marqué par un contour épais de sa couleur forte.
+ */
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.theme-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  white-space: nowrap;
+  border-radius: 10px;
+  border: 1px solid var(--t-accent);
+  background: var(--t-bg);
+  color: var(--t-text);
+  font: inherit;
+  font-size: .86rem;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-chip:hover { box-shadow: var(--shadow); }
+.theme-chip.active {
+  outline: 2px solid var(--t-strong);
+  outline-offset: 1px;
+  font-weight: 600;
+}
+.theme-swatches { display: flex; flex: none; }
+.theme-swatches i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .15);
+}
+.theme-swatches i + i { margin-left: -4px; }
+/* « Automatique » : moitié clair, moitié sombre. */
+.theme-auto {
+  --t-bg: var(--surface);
+  --t-accent: var(--border);
+  --t-strong: var(--accent-strong);
+  --t-text: var(--text);
+}
+.theme-swatches .half {
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #f7f6f3 50%, #25282f 50%);
+}
+
 @media (max-width: 1100px) {
   .settings { grid-template-columns: 1fr; }
   .settings > .panel:first-child { grid-row: auto; }
