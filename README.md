@@ -70,7 +70,7 @@ données sont synchronisées entre tes appareils via un **Gist GitHub privé**.
 - Quantité, unité, catégorie et magasin sont modifiables sur place.
 - Suppression d'un article ou de tous les articles cochés.
 
-**Réglages** (roue dentée en haut à droite, sur ordinateur) :
+**Réglages** (roue dentée en haut à droite) :
 - fenêtre du planning, avec le nombre de repas calculé en direct ;
 - heures de dépassement des créneaux ;
 - nombre de semaines consultables ;
@@ -81,7 +81,8 @@ données sont synchronisées entre tes appareils via un **Gist GitHub privé**.
 - déconnexion.
 
 **Mobile** : consultation du planning (une carte par jour) et liste de
-courses, que l'on peut cocher en magasin.
+courses, que l'on peut cocher en magasin. Le catalogue et les réglages
+(dont le choix du thème) restent accessibles.
 
 **Synchronisation**
 - Indicateur dans le header : « ↑ Sync... », « ✓ Synchronisé » ou
