@@ -76,7 +76,7 @@ function weekNav(ctx) {
       ${canPrev ? '<button class="btn btn-ghost" data-nav="-1">‹ Précédente</button>' : ''}
       <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
         <strong title="${esc(weekLabel(ctx.week))}">${esc(weekDates(ctx.week))}</strong></div>
-      ${weekOffset !== 0 ? '<button class="btn btn-tinted act-view" data-nav="0" title="Revenir à la semaine courante">↺ Semaine courante</button>' : ''}
+      ${weekOffset !== 0 ? '<button class="btn btn-tinted act-view" data-nav="0" title="Revenir à la semaine courante">Semaine courante</button>' : ''}
       ${canNext ? '<button class="btn btn-ghost" data-nav="1">Suivante ›</button>' : ''}
     </div>`;
 }

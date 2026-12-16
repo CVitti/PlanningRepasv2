@@ -58,7 +58,8 @@ export function renderShopping(root) {
 /* ---------- Blocs latéraux ---------- */
 
 function importCard() {
-  const weeks = availableWeeks(Storage.get('settings'));
+  // Seules la semaine courante et les suivantes sont proposées à l'import.
+  const weeks = availableWeeks(Storage.get('settings')).filter((w) => w.offset >= 0);
   const offsets = weeks.map((w) => w.offset);
   // Par défaut : la semaine qui suit la semaine courante.
   if (!offsets.includes(selectedWeekOffset)) selectedWeekOffset = offsets.includes(1) ? 1 : 0;
@@ -103,8 +104,9 @@ function favoritesCard() {
         <button class="btn btn-small" data-act="fav-new">＋ Favori</button></div>
       <div class="fav-list">${favs.map((f) => {
         const store = stores.get(f.storeId);
-        return `<span class="fav" data-fav="${esc(f.id)}" ${store ? `style="${storeVars(store)}"` : ''}>
-          <button class="fav-add" data-act="fav-add" title="Ajouter à la liste">★ ${esc(f.name)}
+        // Seule l'étoile prend la couleur du magasin.
+        return `<span class="fav" data-fav="${esc(f.id)}">
+          <button class="fav-add" data-act="fav-add" title="Ajouter à la liste${store ? ` (${esc(store.name)})` : ''}"><span class="fav-star" ${store ? `style="color:${esc(store.color)}"` : ''}>★</span> ${esc(f.name)}
             ${f.qty != null ? `<small>${esc(fmtQty(f.qty, f.unit))}</small>` : ''}</button>
           ${actBtn('edit', 'Modifier le favori', { act: 'fav-edit', cls: 'act-sm' })}
           ${actBtn('delete', 'Supprimer le favori', { act: 'fav-delete', cls: 'act-sm' })}
