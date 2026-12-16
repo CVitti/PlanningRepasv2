@@ -134,6 +134,8 @@
 .slot.passed > .pcard.dup { filter: none; opacity: 1; border-color: color-mix(in srgb, var(--dup), var(--dup-past-mix)); }
 .slot.passed > .pcard.dup > :not(.pcard-actions) { opacity: var(--passed-opacity); }
 .slot.passed:hover > .pcard.dup > :not(.pcard-actions) { opacity: .85; }
+/* Au survol, la bordure reprend la couleur vive de la portion à venir. */
+.slot.passed:hover > .pcard.dup { border-color: var(--dup); }
 /* Créneau verrouillé : contour de la couleur des verrous. */
 .slot.locked { box-shadow: inset 0 0 0 2px var(--act-lock); }
 .slot.drop-hover { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-strong); }
