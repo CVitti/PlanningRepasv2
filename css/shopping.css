@@ -60,6 +60,11 @@
 .store-title .store-dot { background: var(--store-text, var(--surface-3)); opacity: .5; }
 .cat-group + .cat-group { margin-top: 10px; }
 .cat-title {
+  /* Case à cocher et nom de catégorie centrés sur la même ligne. */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.2;
   font-size: .8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -70,6 +75,10 @@
   /* Un peu d'air entre la catégorie et son premier article. */
   margin-bottom: 10px;
 }
+/* Même retrait que les cases des articles, pour aligner la colonne de cases
+   et celle des noms. */
+.cat-title { padding-left: 4px; }
+.cat-title input { margin: 0 0 0 4px; flex: none; }
 
 .item {
   display: grid;

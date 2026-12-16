@@ -68,6 +68,9 @@
     cursor: pointer;
   }
   .item input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+  /* Case de catégorie de la même taille que celles des articles, noms alignés. */
+  .cat-group .cat-title { gap: 15px; }
+  .cat-title input { width: 22px; height: 22px; }
   .item-name { flex: 1; }
   .item-qty-text { color: var(--text-muted); white-space: nowrap; }
 
