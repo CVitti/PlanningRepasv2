@@ -97,7 +97,7 @@ export function openDishForm(dish = null, { copy = false } = {}) {
       .filter((i) => !q || i.name.toLocaleLowerCase('fr').includes(q))
       .map((i) => `<div class="ing-chip ${used.has(i.id) ? 'used' : ''}" data-id="${esc(i.id)}"
           draggable="${used.has(i.id) ? 'false' : 'true'}" title="${used.has(i.id) ? 'Déjà dans la composition' : 'Glisser ou cliquer pour ajouter'}">
-          ${esc(i.name)} <small>${esc(i.unit)}</small></div>`).join('')
+          ${esc(i.name)}</div>`).join('')
       || '<p class="muted">Aucun ingrédient.</p>';
   }
 
