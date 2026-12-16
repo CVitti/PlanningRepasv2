@@ -1,6 +1,7 @@
 /*
  * mobile.css — Affichage téléphone (≤ 760 px, ou tactile à l'horizontale) :
- * seuls le planning (en consultation) et la liste de courses sont accessibles.
+ * planning en consultation (une carte par jour), liste de courses à cocher,
+ * catalogue et réglages.
  */
 
 /* Planning mobile (cartes par jour), utilisé quelle que soit la largeur
@@ -23,7 +24,10 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: var(--surface-2);
+  /* Comme sur ordinateur : carte sans fond, dessinée par sa bordure. Le fond
+     est réservé au prochain repas et aux créneaux dépassés. */
+  background: transparent;
+  border: 1px solid var(--border);
 }
 .mslot + .mslot { margin-top: 6px; }
 .mslot.passed { filter: var(--passed-filter); opacity: var(--passed-opacity); background: var(--passed-bg); }
