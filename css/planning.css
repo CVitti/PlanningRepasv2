@@ -223,9 +223,15 @@
   gap: 4px;
   min-height: 84px;
 }
-.dcard-name { font-weight: 600; }
-.dcard-meta { display: flex; gap: 6px; align-items: center; font-size: .78rem; color: var(--text-muted); flex-wrap: wrap; }
-.dcard-slots { display: flex; gap: 4px; flex-wrap: wrap; }
+/*
+ * Cartes de hauteur fixe (comme les ingrédients du catalogue) : chaque ligne
+ * tient sur une ligne, le nom trop long est coupé par « … » et complet au
+ * survol. Aucune carte n'agrandit sa rangée et ne laisse de vide aux autres.
+ */
+.dcard { height: 88px; min-height: 0; justify-content: center; }
+.dcard-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dcard-meta { display: flex; gap: 6px; align-items: center; font-size: .78rem; color: var(--text-muted); flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.dcard-slots { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
 /*
  * Plat placé dans la semaine affichée : même style que le plat à portions
  * manquantes (fond teinté + pointillés), en vert. Le signalement des portions

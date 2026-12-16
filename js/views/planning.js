@@ -232,7 +232,7 @@ function dishPanel(ctx) {
         const kcal = dishKcal(d, ctx.ingById);
         return `<div class="dcard ${count ? 'placed' : ''} ${ctx.stats.warnings.has(d.id) ? 'dish-warn' : ''}"
             draggable="true" data-dish="${esc(d.id)}" title="Glisser vers un créneau">
-          <div class="dcard-name">${esc(d.name)}</div>
+          <div class="dcard-name" title="${esc(d.name)}">${esc(d.name)}</div>
           <div class="dcard-meta">
             <span>${kcal == null ? '— kcal' : `${Math.round(kcal)} kcal`}</span>
             ${d.portions > 1 ? `<span class="badge badge-portions" title="Préparé pour ${d.portions} portions">×${d.portions}</span>` : ''}
