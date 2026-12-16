@@ -19,7 +19,7 @@ import { confirmDialog, openModal } from '../core/modal.js';
 import { toastSuccess, toastInfo } from '../core/toast.js';
 import { Storage } from '../core/storage.js';
 import { SLOTS, SLOT_LABELS, SLOT_SHORT } from '../model/defaults.js';
-import { buildWeek, currentWeekStart, isPassed, weekLabel } from '../model/week.js';
+import { buildWeek, currentWeekStart, isPassed, weekDates, weekLabel } from '../model/week.js';
 import { dishKcal } from '../model/nutrition.js';
 import { mapById, deleteDish } from '../model/catalog.js';
 import * as P from '../model/planning.js';
@@ -75,7 +75,7 @@ function weekNav(ctx) {
   return `<div class="week-nav">
       ${canPrev ? '<button class="btn btn-ghost" data-nav="-1">‹ Précédente</button>' : ''}
       <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
-        <strong>${esc(weekLabel(ctx.week))}</strong></div>
+        <strong title="${esc(weekLabel(ctx.week))}">${esc(weekDates(ctx.week))}</strong></div>
       ${weekOffset !== 0 ? '<button class="btn btn-ghost" data-nav="0">Semaine courante</button>' : ''}
       ${canNext ? '<button class="btn btn-ghost" data-nav="1">Suivante ›</button>' : ''}
     </div>`;

@@ -39,6 +39,12 @@ export function shortLabel(key) {
   return `${DOW_SHORT[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 }
 
+/** « 18/12 » : la date seule. */
+export function dateLabel(key) {
+  const d = fromKey(key);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+}
+
 /** « Vendredi 18 décembre » */
 export function longLabel(key) {
   const d = fromKey(key);

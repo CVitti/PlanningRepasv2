@@ -15,7 +15,7 @@
  * (vendredi soir → vendredi midi), chaque petit-déjeuner n'est compté qu'une fois.
  */
 
-import { addDays, dowOf, shortLabel, toKey } from '../core/dates.js';
+import { addDays, dateLabel, dowOf, shortLabel, toKey } from '../core/dates.js';
 
 const SLOT_INDEX = { pdj: 0, midi: 1, soir: 2 };
 
@@ -111,6 +111,11 @@ const SLOT_WORD = { midi: 'midi', soir: 'soir' };
 /** Libellé complet d'une semaine : « ven. 18/12 soir → ven. 25/12 midi ». */
 export function weekLabel(week) {
   return `${shortLabel(week.first.key)} ${SLOT_WORD[week.first.slot]} → ${shortLabel(week.last.key)} ${SLOT_WORD[week.last.slot]}`;
+}
+
+/** Titre court d'une semaine, dates seules : « 18/12 → 25/12 ». */
+export function weekDates(week) {
+  return `${dateLabel(week.first.key)} → ${dateLabel(week.last.key)}`;
 }
 
 /** Compare deux créneaux (clé de date puis ordre petit-déj < midi < soir). */
