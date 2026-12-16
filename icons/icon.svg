@@ -1,9 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <!-- Icône de l'application : assiette et couverts (voir js/core/logo.js). -->
+  <!-- Icône de l'application : bol fumant (voir js/core/logo.js). -->
   <rect width="24" height="24" rx="5.5" fill="#3f6fa6"/>
   <g transform="translate(2.6 2.6) scale(.783)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#ffffff" stroke-width="2.2">
-  <circle cx="12" cy="12" r="5.2"/>
-  <circle cx="12" cy="12" r="2.5" stroke-width="1.4"/>
-  <path d="M1.6 3v4a1.9 1.9 0 0 0 3.8 0V3M3.5 9v12"/>
-  <path d="M22.2 21V3c-1.7 1-2.6 3.3-2.6 6V13h2.6"/></g>
+  <path d="M3.5 12h17a8.5 8.5 0 0 1-17 0z"/>
+  <path d="M8 8.5c-1-1.1 1-2.2 0-3.4M12 8.5c-1-1.1 1-2.2 0-3.4M16 8.5c-1-1.1 1-2.2 0-3.4"/></g>
 </svg>
