@@ -58,6 +58,10 @@ function bindSearch(body, tab) {
     for (const card of $$('[data-name]', body)) {
       card.hidden = !!q && !card.dataset.name.toLocaleLowerCase('fr').includes(q);
     }
+    // Colonnes de catégorie : masquées quand aucune de leurs cartes ne correspond.
+    for (const group of $$('[data-group]', body)) {
+      group.hidden = $$('[data-name]', group).every((c) => c.hidden);
+    }
   };
   input.addEventListener('input', apply);
   apply();
@@ -73,22 +77,31 @@ function ingredients(body, tab) {
   const cats = C.mapById('categories');
   const stores = C.mapById('stores');
   const items = C.sorted('ingredients');
-  body.innerHTML = `${toolbar(tab, 'Ingrédient', { search: true, note: 'Valeurs nutritionnelles pour 100 g' })}
-    <div class="card-grid">${items.map((i) => {
-      const store = stores.get(i.storeId);
-      const used = C.dishesUsingIngredient(i.id).length;
-      return `<div class="ccard" data-id="${esc(i.id)}" data-name="${esc(i.name)}">
-        <div class="ccard-name">${esc(i.name)} <span class="muted">(${esc(i.unit)})</span></div>
-        <div class="ccard-meta">
-          ${store ? `<span class="store-pill" style="${storeVars(store)}">${esc(store.name)}</span>` : ''}
-          <span>${esc(cats.get(i.categoryId)?.name || '—')}</span></div>
+  // Une colonne par catégorie (ordre alphabétique), « Sans catégorie » à la fin.
+  const groups = C.sorted('categories')
+    .map((c) => ({ name: c.name, items: items.filter((i) => i.categoryId === c.id) }));
+  const orphans = items.filter((i) => !cats.has(i.categoryId));
+  if (orphans.length) groups.push({ name: 'Sans catégorie', items: orphans });
+  const card = (i) => {
+    const store = stores.get(i.storeId);
+    const used = C.dishesUsingIngredient(i.id).length;
+    return `<div class="ccard ing-card" data-id="${esc(i.id)}" data-name="${esc(i.name)}">
+        <div class="ccard-name" title="${esc(i.name)} (${esc(i.unit)})">${esc(i.name)} <span class="muted">(${esc(i.unit)})</span></div>
+        <div class="ccard-meta">${store ? `<span class="store-pill" style="${storeVars(store)}">${esc(store.name)}</span>`
+          : '<span class="muted">Aucun magasin</span>'}</div>
         <div class="ccard-kcal">${formatValue('kcal', kcalPer100(i))} kcal</div>
         ${cardActions([
           ['usage', 'Plats utilisant cet ingrédient', used],
           ['copy', 'Créer une copie'], ['edit', 'Modifier'], ['delete', 'Supprimer'],
         ])}
       </div>`;
-    }).join('') || '<p class="muted">Aucun ingrédient.</p>'}</div>`;
+  };
+  body.innerHTML = `${toolbar(tab, 'Ingrédient', { search: true, note: 'Valeurs nutritionnelles pour 100 g' })}
+    ${items.length ? `<div class="ing-columns">${groups.filter((g) => g.items.length).map((g) => `
+      <section class="ing-col" data-group>
+        <h3 class="group-title">${esc(g.name)} <small>${g.items.length}</small></h3>
+        ${g.items.map(card).join('')}
+      </section>`).join('')}</div>` : '<p class="muted">Aucun ingrédient.</p>'}`;
   bindSearch(body, tab);
   body.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
