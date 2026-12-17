@@ -40,6 +40,11 @@ export function resetPlanningWeek() {
   weekOffset = 0;
 }
 
+/** Nouveau jour : sur mobile, le prochain affichage redéfile jusqu'à aujourd'hui. */
+export function resetTodayScroll() {
+  scrolledToToday = false;
+}
+
 function context() {
   const settings = Storage.get('settings');
   // Si les réglages ont changé, on revient à la semaine courante.

@@ -11,7 +11,8 @@ import { confirmDialog } from '../core/modal.js';
 import { newId } from '../core/ids.js';
 import { toastSuccess, toastError, toastInfo } from '../core/toast.js';
 import { Storage } from '../core/storage.js';
-import { availableWeeks, weekDates } from '../model/week.js';
+import { availableWeeks, isPassed, weekDates } from '../model/week.js';
+import { whenLabel } from '../core/dates.js';
 import * as S from '../model/shopping.js';
 import { defaultCategoryId, findById, mapById, sorted, upsert, remove } from '../model/catalog.js';
 import { unitOptions, categoryOptions, storeOptions, storeVars } from './widgets.js';
@@ -67,6 +68,11 @@ function importCard() {
   const tag = o === 0 ? 'Semaine courante' : o === 1 ? 'Semaine suivante' : `Dans ${o} semaines`;
   const canPrev = offsets.includes(o - 1);
   const canNext = offsets.includes(o + 1);
+  // Repères sous le titre : import déjà fait, repas passés ignorés.
+  const notes = [];
+  const done = w && S.importedAt(w.week);
+  if (done) notes.push(`Déjà importée le ${esc(whenLabel(done))}.`);
+  if (o === 0) notes.push('Les repas déjà passés ne sont pas importés.');
   // Une seule semaine affichée, parcourue avec les flèches : plus compact
   // qu'une carte par semaine. Les flèches sont désactivées aux limites.
   return `<div class="panel">
@@ -79,6 +85,7 @@ function importCard() {
         <button class="btn btn-ghost week-step" data-act="import-week" data-step="1" ${canNext ? '' : 'disabled'}
           title="Semaine suivante" aria-label="Semaine suivante">${icon('next')}</button>
       </div>
+      ${notes.length ? `<p class="import-note muted small">${notes.join('<br>')}</p>` : ''}
       <button class="btn btn-primary import-btn" data-act="import">Importer</button>
     </div>`;
 }
@@ -247,11 +254,21 @@ function bind(el) {
         break;
       }
       case 'import': {
-        const w = availableWeeks(Storage.get('settings')).find((x) => x.offset === selectedWeekOffset);
+        const settings = Storage.get('settings');
+        const w = availableWeeks(settings).find((x) => x.offset === selectedWeekOffset);
         if (!w) return;
-        const { added, merged } = S.importWeek(w.week);
-        if (added + merged === 0) toastInfo('Aucun plat placé dans cette semaine.');
-        else toastSuccess(`Import terminé : ${added} article(s) ajouté(s), ${merged} complété(s).`);
+        // Un second import ajouterait toutes les quantités une deuxième fois.
+        const done = S.importedAt(w.week);
+        if (done && !await confirmDialog(`Cette semaine a déjà été importée le ${whenLabel(done)}.\n`
+          + 'L’importer à nouveau ajoutera ses quantités une seconde fois à la liste.',
+        { title: 'Semaine déjà importée', okLabel: 'Importer à nouveau' })) break;
+        // Semaine courante : les repas déjà passés ne sont plus à acheter.
+        const now = new Date();
+        const keep = w.offset === 0 ? (p) => !isPassed(p.key, p.slot, settings.cutoff, now) : undefined;
+        const { added, merged, skipped } = S.importWeek(w.week, keep);
+        const note = skipped ? ` ${skipped} repas déjà passé(s) non importé(s).` : '';
+        if (added + merged === 0) toastInfo(skipped ? `Aucun plat à venir dans cette semaine.${note}` : 'Aucun plat placé dans cette semaine.');
+        else toastSuccess(`Import terminé : ${added} article(s) ajouté(s), ${merged} complété(s).${note}`);
         break;
       }
       case 'delete': {

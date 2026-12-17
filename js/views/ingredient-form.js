@@ -6,12 +6,13 @@
  * vraie valeur. L'équivalent en grammes est masqué pour g et kg.
  */
 
-import { esc, html, $, $$, parseNum, fmtNum } from '../core/dom.js';
-import { openModal } from '../core/modal.js';
+import { esc, html, $, $$, parseNum, fmtNum, round3 } from '../core/dom.js';
+import { choiceDialog, openModal } from '../core/modal.js';
 import { newId } from '../core/ids.js';
 import { toastError, toastSuccess } from '../core/toast.js';
 import { Storage } from '../core/storage.js';
 import { NUTRIENTS } from '../model/defaults.js';
+import { toGrams } from '../model/nutrition.js';
 import { defaultCategoryId, dishesUsingIngredient, isDuplicate, upsert } from '../model/catalog.js';
 import { unitOptions, categoryOptions, storeOptions, qtyControl, stepQty } from './widgets.js';
 
@@ -66,7 +67,7 @@ export function openIngredientForm(ing = null, { copy = false } = {}) {
   unitSel.addEventListener('change', syncUnit);
   syncUnit();
 
-  const save = () => {
+  const save = async () => {
     const get = (name) => $(`[name="${name}"]`, body).value;
     const name = get('name').trim();
     if (!name) { toastError('Le nom est obligatoire.'); return false; }
@@ -85,6 +86,15 @@ export function openIngredientForm(ing = null, { copy = false } = {}) {
     }
     if (!(nutrition.per > 0)) nutrition.per = 100;
 
+    // Les plats ne stockent qu'un nombre : changer l'unité changerait le
+    // sens de toutes leurs quantités. On prévient et on propose de convertir.
+    let ratio = null;
+    if (!isNew && unit !== ing.unit) {
+      const choice = await askUnitChange(ing, name, unit, grams);
+      if (!choice) return false;
+      if (choice !== 'keep') ratio = choice;
+    }
+
     upsert('ingredients', {
       ...draft,
       name,
@@ -94,7 +104,8 @@ export function openIngredientForm(ing = null, { copy = false } = {}) {
       gramsPerUnit: grams,
       nutrition: anyValue ? nutrition : null,
     });
-    toastSuccess(isNew ? 'Ingrédient créé.' : 'Ingrédient modifié.');
+    if (ratio) convertDishQuantities(ing.id, ratio);
+    toastSuccess(isNew ? 'Ingrédient créé.' : ratio ? 'Ingrédient modifié et quantités des plats converties.' : 'Ingrédient modifié.');
     return true;
   };
 
@@ -105,6 +116,50 @@ export function openIngredientForm(ing = null, { copy = false } = {}) {
     actions: [{ label: 'Annuler' }, { label: 'Enregistrer', kind: 'primary', onClick: save }],
   });
   body.addEventListener('submit', (e) => e.preventDefault());
+}
+
+/**
+ * Changement d'unité d'un ingrédient utilisé : renvoie le coefficient de
+ * conversion des quantités, 'keep' pour garder les nombres, ou null pour
+ * annuler. La conversion passe par les grammes ; elle n'est proposée que si
+ * les deux unités en ont un équivalent (g, kg, ml/cl/l ou « 1 unité = x g »).
+ */
+async function askUnitChange(ing, name, unit, grams) {
+  const used = dishesUsingIngredient(ing.id);
+  if (!used.length) return 'keep';
+  const before = toGrams(1, ing);
+  const after = toGrams(1, { unit, gramsPerUnit: grams });
+  const ratio = before && after ? before / after : null;
+  const ex = used[0].ingredients.find((x) => x.id === ing.id).qty;
+  const sample = `${fmtNum(ex, 3)} ${ing.unit}`;
+  const lines = [
+    `« ${name} » est utilisé dans ${used.length} plat(s) : ${used.map((d) => d.name).join(', ')}.`,
+    `Leurs quantités sont exprimées dans l’unité de l’ingrédient : sans conversion, « ${sample} » dans « ${used[0].name} » deviendrait « ${fmtNum(ex, 3)} ${unit} ».`,
+  ];
+  if (ratio) lines.push(`Convertir donne « ${fmtNum(round3(ex * ratio), 3)} ${unit} ».`);
+  else lines.push('Conversion automatique impossible : il manque un équivalent en grammes. Vérifie ensuite les quantités avec « Plats utilisant cet ingrédient ».');
+  return choiceDialog(lines.join('\n\n'), {
+    title: 'Changement d’unité',
+    choices: [
+      { label: 'Annuler' },
+      { label: 'Garder les nombres', value: 'keep', kind: ratio ? '' : 'primary' },
+      ...(ratio ? [{ label: 'Convertir les quantités', value: ratio, kind: 'primary' }] : []),
+    ],
+  });
+}
+
+/** Multiplie la quantité de l'ingrédient dans tous les plats qui l'utilisent. */
+function convertDishQuantities(ingId, ratio) {
+  const all = Storage.get('dishes');
+  for (const d of all) {
+    for (const item of d.ingredients) {
+      if (item.id !== ingId) continue;
+      // Arrondi à 3 décimales, sauf s'il ramenait une petite quantité à 0.
+      const q = item.qty * ratio;
+      item.qty = round3(q) > 0 ? round3(q) : q;
+    }
+  }
+  Storage.set('dishes', all);
 }
 
 /** Liste des plats contenant l'ingrédient, avec modification de la quantité. */

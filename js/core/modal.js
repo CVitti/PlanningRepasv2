@@ -90,6 +90,25 @@ export function confirmDialog(message, { title = 'Confirmation', okLabel = 'Conf
   });
 }
 
+/**
+ * Choix entre plusieurs boutons [{label, kind, value}]. Renvoie une promesse
+ * de la valeur du bouton choisi, ou null si la fenêtre est fermée sans choix.
+ */
+export function choiceDialog(message, { title = 'Confirmation', choices = [] } = {}) {
+  return new Promise((resolve) => {
+    let answer = null;
+    const p = document.createElement('p');
+    p.className = 'confirm-text';
+    p.textContent = message;
+    openModal({
+      title,
+      body: p,
+      actions: choices.map((c) => ({ label: c.label, kind: c.kind, onClick: () => { answer = c.value ?? null; } })),
+      onClose: () => resolve(answer),
+    });
+  });
+}
+
 /** Message simple avec un bouton OK. */
 export function alertDialog(message, title = 'Information') {
   return confirmDialog(message, { title, okLabel: 'OK' });

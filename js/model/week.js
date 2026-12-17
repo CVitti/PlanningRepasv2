@@ -91,6 +91,17 @@ export function currentWeekStart(settings, now = new Date()) {
   return start;
 }
 
+/**
+ * Repère de l'état « horaire » de l'affichage. Il change quand un créneau du
+ * jour est dépassé, quand la date change ou quand la semaine courante change :
+ * l'écran doit alors être redessiné (jour courant, grisé, prochain repas).
+ */
+export function clockKey(settings, now = new Date()) {
+  const today = toKey(now);
+  const passed = ['pdj', 'midi', 'soir'].filter((s) => isPassed(today, s, settings.cutoff, now)).length;
+  return `${currentWeekStart(settings, now)}|${today}|${passed}`;
+}
+
 /** Semaines consultables : de -weeksBefore à +weeksAfter autour de la courante. */
 export function availableWeeks(settings, now = new Date()) {
   const cur = currentWeekStart(settings, now);

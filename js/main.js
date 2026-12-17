@@ -20,10 +20,12 @@ import { openModal } from './core/modal.js';
 import { toastInfo, toastError } from './core/toast.js';
 import { parseDocument } from './model/document.js';
 import { sampleDocument } from './model/sample-data.js';
-import { oldestKeptKey } from './model/week.js';
+import { clockKey, oldestKeptKey } from './model/week.js';
 import { purgeBefore } from './model/planning.js';
+import { purgeImports } from './model/shopping.js';
+import { watchClock } from './core/clock.js';
 import { showSetup } from './views/setup.js';
-import { renderPlanning } from './views/planning.js';
+import { renderPlanning, resetPlanningWeek, resetTodayScroll } from './views/planning.js';
 import { renderShopping } from './views/shopping.js';
 import { renderCatalogue } from './views/catalogue.js';
 import { renderSettings } from './views/settings.js';
@@ -125,9 +127,35 @@ async function startApp() {
     Storage.touch();
     toastInfo('Gist vide : des données d’exemple ont été ajoutées. Tu peux importer tes données depuis les Réglages.');
   }
-  const purged = purgeBefore(oldestKeptKey(doc.settings));
-  if (purged) console.info(`${purged} jour(s) ancien(s) purgé(s) du planning.`);
+  purgeOld();
   mountShell();
+}
+
+/** Supprime les jours (et les imports) antérieurs à la plus ancienne semaine consultable. */
+function purgeOld() {
+  const minKey = oldestKeptKey(Storage.get('settings'));
+  const purged = purgeBefore(minKey);
+  if (purged) console.info(`${purged} jour(s) ancien(s) purgé(s) du planning.`);
+  purgeImports(minKey);
+}
+
+/**
+ * L'heure fait changer l'écran (créneau dépassé, nouveau jour, nouvelle
+ * semaine) : on le redessine. Nouvelle semaine : retour sur la semaine
+ * courante et purge des jours devenus trop anciens.
+ */
+function onClockChange(before, after) {
+  const [weekBefore, dayBefore] = before.split('|');
+  const [weekAfter, dayAfter] = after.split('|');
+  if (weekAfter !== weekBefore) {
+    resetPlanningWeek();
+    purgeOld();
+  }
+  if (dayAfter !== dayBefore) resetTodayScroll();
+  // Seuls le planning et la liste de courses (semaines à importer) dépendent
+  // de l'heure ; les autres écrans (formulaires des réglages…) sont laissés
+  // tels quels et seront à jour au prochain affichage.
+  if (['planning', 'courses'].includes(currentRoute().name)) scheduleRender();
 }
 
 /** Un autre appareil a modifié le Gist : on demande au lieu d'écraser. */
@@ -189,6 +217,7 @@ function mountShell() {
   });
   if (!listening) {
     Storage.onChange(scheduleRender);
+    watchClock(() => clockKey(Storage.get('settings')), onClockChange);
     listening = true;
   }
   renderRoute();

@@ -82,6 +82,8 @@ export function emptyDocument() {
     ingredients: [],
     dishes: [],
     planning: {},
+    // Semaines importées dans la liste de courses : { début de semaine: date ISO }.
+    imports: {},
     shopping: [],
     favorites: [],
     settings: structuredClone(DEFAULT_SETTINGS),

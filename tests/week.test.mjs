@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import {
-  windowInfo, buildWeek, currentWeekStart, weekLabel, oldestKeptKey,
+  windowInfo, buildWeek, currentWeekStart, weekLabel, oldestKeptKey, clockKey,
 } from '../js/model/week.js';
 import { toGrams, compositionNutrition } from '../js/model/nutrition.js';
 
@@ -84,6 +84,16 @@ test('nutrition : conversions et valeurs inconnues', () => {
   assert.equal(rows[2].values.kcal, null);
   assert.equal(total.kcal, 100);
   assert.equal(total.fat, null);
+});
+
+test('repère horaire : change au dépassement d’un créneau, au nouveau jour et à la nouvelle semaine', () => {
+  const st = s({ startDow: 5, startSlot: 'soir', endDow: 5, endSlot: 'midi' });
+  const at = (d, h, m = 0) => clockKey(st, new Date(2026, 11, d, h, m));
+  assert.equal(at(16, 10), at(16, 13, 59)); // rien ne change entre 9 h et 14 h
+  assert.notEqual(at(16, 13, 59), at(16, 14)); // midi dépassé
+  assert.notEqual(at(16, 23), at(17, 1)); // nouveau jour
+  assert.equal(at(18, 13).split('|')[0], '2026-12-11'); // vendredi avant 14 h : semaine en cours
+  assert.equal(at(18, 14).split('|')[0], '2026-12-18'); // midi du vendredi passé : nouvelle semaine
 });
 
 console.log(`\n${n} tests réussis`);

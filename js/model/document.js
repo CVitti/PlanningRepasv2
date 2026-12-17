@@ -67,6 +67,7 @@ export function normalize(obj) {
     else if (!Array.isArray(obj[k])) throw new DocumentError(`Champ « ${k} » invalide.`);
   }
   if (!isObject(obj.planning)) obj.planning = {};
+  if (!isObject(obj.imports)) obj.imports = {};
   obj.settings = mergeSettings(obj.settings);
   ensureDefaultCategory(obj);
   return obj;
@@ -120,7 +121,7 @@ export function migrateLegacy(old) {
   const doc = {
     schemaVersion: SCHEMA_VERSION,
     units: [], categories: [], stores: [], ingredients: [], dishes: [],
-    planning: {}, shopping: [], favorites: [], settings: structuredClone(DEFAULT_SETTINGS),
+    planning: {}, imports: {}, shopping: [], favorites: [], settings: structuredClone(DEFAULT_SETTINGS),
   };
 
   // Unités : l'ancien type « cuisine » (c. à s., pincée…) rejoint « autre ».

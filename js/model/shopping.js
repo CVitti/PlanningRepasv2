@@ -13,10 +13,15 @@ import { SLOT_LABELS } from './defaults.js';
 import { weekPlacements } from './planning.js';
 import { categoriesOrdered, defaultCategoryId, mapById, sorted } from './catalog.js';
 
-/** Besoins d'une semaine : quantité totale par ingrédient (une portion par placement). */
-export function weekNeeds(week, dishById) {
+/**
+ * Besoins d'une semaine : quantité totale par ingrédient (une portion par
+ * placement). « keep » écarte des placements (la vue ignore ainsi les repas
+ * déjà passés de la semaine courante).
+ */
+export function weekNeeds(week, dishById, keep = () => true) {
   const needs = new Map();
   for (const p of weekPlacements(week)) {
+    if (!keep(p)) continue;
     const dish = dishById.get(p.dishId);
     if (!dish) continue;
     for (const { id, qty } of dish.ingredients) needs.set(id, (needs.get(id) || 0) + qty);
@@ -27,16 +32,20 @@ export function weekNeeds(week, dishById) {
 /**
  * Importe les ingrédients d'une semaine. Chaque quantité s'ajoute à l'article
  * non coché du même ingrédient et de la même unité, sinon un article est créé.
- * Les repas libres ne sont jamais importés automatiquement.
- * @returns {{added: number, merged: number}}
+ * Les repas libres ne sont jamais importés automatiquement. La date de
+ * l'import est retenue (importedAt) pour prévenir avant un second import, qui
+ * ajouterait les quantités une deuxième fois.
+ * @param {Function} keep  placements à importer (par défaut : tous)
+ * @returns {{added: number, merged: number, skipped: number}} skipped : plats écartés par « keep »
  */
-export function importWeek(week) {
+export function importWeek(week, keep = () => true) {
   const dishById = mapById('dishes');
   const ingById = mapById('ingredients');
   const items = Storage.get('shopping');
+  const skipped = weekPlacements(week).filter((p) => !keep(p)).length;
   let added = 0;
   let merged = 0;
-  for (const [id, qty] of weekNeeds(week, dishById)) {
+  for (const [id, qty] of weekNeeds(week, dishById, keep)) {
     const ing = ingById.get(id);
     if (!ing) continue;
     const existing = items.find((it) => !it.checked && it.ingredientId === id && it.unit === ing.unit);
@@ -58,7 +67,22 @@ export function importWeek(week) {
     }
   }
   Storage.set('shopping', items);
-  return { added, merged };
+  if (added + merged) Storage.set('imports', { ...(Storage.get('imports') || {}), [week.startKey]: new Date().toISOString() });
+  return { added, merged, skipped };
+}
+
+/** Date (ISO) du dernier import de la semaine, ou null. */
+export function importedAt(week) {
+  return Storage.get('imports')?.[week.startKey] || null;
+}
+
+/** Oublie les imports des semaines antérieures à minKey (purgées du planning). */
+export function purgeImports(minKey) {
+  const imports = Storage.get('imports') || {};
+  const old = Object.keys(imports).filter((k) => k < minKey);
+  if (!old.length) return;
+  for (const k of old) delete imports[k];
+  Storage.set('imports', imports);
 }
 
 /**
