@@ -14,6 +14,7 @@ import { Storage } from './core/storage.js';
 import { mountSyncIndicator } from './core/sync-indicator.js';
 import { initTheme } from './core/theme.js';
 import { logoSvg } from './core/logo.js';
+import { hardReload, announceReload } from './core/reload.js';
 import { icon } from './views/icons.js';
 import { openModal } from './core/modal.js';
 import { toastInfo, toastError } from './core/toast.js';
@@ -45,6 +46,7 @@ let renderQueued = false;
 async function boot() {
   initTheme();
   document.getElementById('version').textContent = VERSION;
+  announceReload();
   if (!Creds.getToken()) return showSetup(1, { onDone: startApp });
   if (!Creds.getGistId()) return showSetup(2, { onDone: startApp });
   return startApp();
@@ -161,7 +163,11 @@ function mountShell() {
   app.innerHTML = '';
   app.append(html(`<div class="shell">
     <header class="app-header">
-      <a class="brand" href="#/planning">${logoSvg()}<span>Planning repas</span></a>
+      <div class="brand">
+        <button class="brand-reload" type="button" title="Recharger l’application (dernière version)"
+          aria-label="Recharger l’application">${logoSvg()}</button>
+        <a class="brand-name" href="#/planning">Planning repas</a>
+      </div>
       <nav class="main-nav">
         ${Object.entries(ROUTES).filter(([, r]) => r.tab !== false).map(([k, r]) =>
           `<a href="#/${k}" data-route="${k}">${r.label}</a>`).join('')}
@@ -175,6 +181,12 @@ function mountShell() {
     <main id="view"></main>
   </div>`));
   mountSyncIndicator(() => Storage.flush());
+  // Bol du logo : rechargement complet, utile surtout dans l'application
+  // installée sur téléphone (pas de bouton « actualiser »).
+  $('.brand-reload').addEventListener('click', (e) => {
+    e.currentTarget.classList.add('busy');
+    hardReload().finally(() => $('.brand-reload')?.classList.remove('busy'));
+  });
   if (!listening) {
     Storage.onChange(scheduleRender);
     listening = true;

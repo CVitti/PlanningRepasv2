@@ -45,7 +45,7 @@
 @media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   .desktop-only { display: none !important; }
   .app-header { gap: 10px; padding: 0 10px; }
-  .brand span { display: none; }
+  .brand-name { display: none; }
   .main-nav a { padding: 8px 12px; }
   #view { padding: 12px 10px 20px; }
 

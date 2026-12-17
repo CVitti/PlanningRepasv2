@@ -53,7 +53,28 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
   text-decoration: none;
   white-space: nowrap;
 }
+.brand-name { color: inherit; text-decoration: none; }
 .brand-logo { width: 24px; height: 24px; flex: none; }
+/* Bol du logo : bouton de rechargement complet de l'application. */
+.brand-reload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.brand-reload:hover { background: var(--accent-soft); }
+.brand-reload:focus-visible { outline: 2px solid var(--accent); }
+/* Pendant le téléchargement, la vapeur du bol « pulse ». */
+.brand-reload.busy .brand-logo { animation: brand-busy .7s ease-in-out infinite alternate; }
+@keyframes brand-busy { from { opacity: 1; transform: translateY(0); } to { opacity: .35; transform: translateY(-2px); } }
 .brand-title { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--accent-strong); }
 .brand-title .brand-logo { width: 30px; height: 30px; }
 .main-nav { display: flex; gap: 4px; }

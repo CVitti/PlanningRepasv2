@@ -141,15 +141,18 @@ Le site s'ouvre alors en plein écran, comme une application. Sur iPhone,
 l'application de l'écran d'accueil ne partage pas la mémoire de Safari :
 il faut y saisir une fois le token et l'identifiant du Gist.
 
-**Voir une nouvelle version** : il n'y a pas de bouton « actualiser » en plein
-écran. GitHub Pages autorise le navigateur à garder les fichiers en cache
-environ 10 minutes : passé ce délai, il suffit de **fermer complètement
-l'application** (balayer vers le haut dans le sélecteur d'applications, sur
-iPhone comme sur Android) puis de la rouvrir. Le numéro de version en bas de
-page indique la version chargée. L'icône de l'écran d'accueil n'est mise à
-jour qu'en supprimant puis en recréant le raccourci. Ne pas effacer les
-données du site pour forcer la mise à jour : le token et l'identifiant du
-Gist y sont enregistrés.
+**Voir une nouvelle version** : toucher le **bol du logo**, en haut à gauche.
+C'est l'équivalent de Ctrl+F5, utilisable aussi dans l'application installée
+(qui n'a pas de bouton « actualiser ») :
+1. les modifications en attente sont d'abord synchronisées ;
+2. chaque fichier du site est re-téléchargé sans passer par le cache. Sans ce
+   bouton, GitHub Pages laisse le navigateur garder les fichiers environ
+   10 minutes ;
+3. la page est rechargée, et un message indique la version chargée.
+
+L'icône de l'écran d'accueil n'est mise à jour qu'en supprimant puis en
+recréant le raccourci. N'efface pas les données du site pour forcer la mise à
+jour : le token et l'identifiant du Gist y sont enregistrés.
 
 ## Mise en ligne sur GitHub Pages
 
