@@ -39,9 +39,10 @@
 .mslot.passed > * { filter: var(--passed-filter); opacity: var(--passed-opacity); }
 /* Prochain repas à venir : seul créneau sur le fond du jour en cours. */
 .mslot.next:not(.dish-warn) { background: var(--today); }
-/* Plat répété : bordure de sa couleur, assombrie une fois la portion passée. */
+/* Plat répété : bordure de sa couleur, la même pour les portions passées
+   (seul leur contenu est estompé). */
 .mslot.dup { border: 2px solid var(--dup); }
-.mslot.passed.dup { border-color: color-mix(in srgb, var(--dup), var(--dup-past-mix)); }
+.mslot.passed.dup { border-color: var(--dup); }
 .mslot.passed.dup > * { filter: none; }
 .mslot-label { width: 76px; flex: none; font-size: .8rem; color: var(--text-muted); font-weight: 600; }
 .mslot-dish { flex: 1; font-weight: 500; }
