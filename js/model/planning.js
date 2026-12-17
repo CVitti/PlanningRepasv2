@@ -142,19 +142,25 @@ const PALETTE_SIZE = 10;
 /**
  * Statistiques de la semaine pour l'affichage :
  *  - counts : nombre de placements par plat ;
- *  - colors : indice de couleur partagé par les plats placés au moins 2 fois ;
+ *  - colors : indice de couleur partagé par les plats placés au moins 2 fois
+ *    hors petit-déjeuner (un petit-déj répété reste affiché comme un plat
+ *    simple : seuls les repas du midi et du soir sont identifiés) ;
  *  - warnings : plats à portions multiples dont le nombre de placements
  *    n'est pas un multiple de la taille de préparation (ex. plat double placé 1 fois).
  */
 export function weekStats(week, dishById) {
   const counts = new Map();
-  for (const p of weekPlacements(week)) counts.set(p.dishId, (counts.get(p.dishId) || 0) + 1);
+  const mealCounts = new Map(); // placements hors petit-déjeuner
+  for (const p of weekPlacements(week)) {
+    counts.set(p.dishId, (counts.get(p.dishId) || 0) + 1);
+    if (p.slot !== 'pdj') mealCounts.set(p.dishId, (mealCounts.get(p.dishId) || 0) + 1);
+  }
   const colors = new Map();
   const warnings = new Set();
   for (const [id, count] of counts) {
     const portions = dishById.get(id)?.portions || 1;
     if (portions > 1 && count % portions !== 0) warnings.add(id);
-    else if (count >= 2) colors.set(id, colors.size % PALETTE_SIZE);
+    else if ((mealCounts.get(id) || 0) >= 2) colors.set(id, colors.size % PALETTE_SIZE);
   }
   return { counts, colors, warnings };
 }

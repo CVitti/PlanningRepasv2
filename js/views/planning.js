@@ -156,8 +156,14 @@ function renderDesktop(ctx) {
   return el;
 }
 
-function dishCardStyle(ctx, dishId) {
+/**
+ * Classes d'une carte de plat placé : alerte de portions manquantes, sinon
+ * couleur du plat répété. Jamais de couleur au petit-déjeuner : un même
+ * petit-déj sur plusieurs jours s'affiche comme un plat simple.
+ */
+function dishCardStyle(ctx, dishId, slot) {
   if (ctx.stats.warnings.has(dishId)) return 'dish-warn';
+  if (slot === 'pdj') return '';
   const c = ctx.stats.colors.get(dishId);
   return c === undefined ? '' : `dup dup-${c}`;
 }
@@ -198,7 +204,7 @@ function slotCell(ctx, day, slot) {
   if (cell?.dish) {
     const dish = ctx.dishById.get(cell.dish);
     const kcal = dish ? dishKcal(dish, ctx.ingById) : null;
-    inner = `<div class="pcard ${dishCardStyle(ctx, cell.dish)}" ${locked ? '' : 'draggable="true"'} data-drag="cell">
+    inner = `<div class="pcard ${dishCardStyle(ctx, cell.dish, slot)}" ${locked ? '' : 'draggable="true"'} data-drag="cell">
         <span class="pcard-name">${esc(dish?.name || 'Plat supprimé')}</span>
         <span class="pcard-kcal">${kcal == null ? '— kcal' : `${Math.round(kcal)} kcal`}</span>
         <span class="pcard-actions">
@@ -450,7 +456,7 @@ function renderMobile(ctx) {
             const text = dish ? esc(dish.name)
               : cell?.free ? `<em>${esc(cell.note || 'Repas libre')}</em>` : '<span class="muted">—</span>';
             const next = nextSlot === `${day.key}|${slot}`;
-            return `<div class="mslot ${passed ? 'passed' : ''} ${next ? 'next' : ''} ${dish ? dishCardStyle(ctx, dish.id) : ''}"
+            return `<div class="mslot ${passed ? 'passed' : ''} ${next ? 'next' : ''} ${dish ? dishCardStyle(ctx, dish.id, slot) : ''}"
                 ${dish ? `data-key="${day.key}" data-slot="${slot}"` : ''}>
                 <span class="mslot-label">${SLOT_SHORT[slot]}</span><span class="mslot-dish">${text}</span>
                 ${dish ? '<span class="mslot-go">›</span>' : ''}</div>`;
