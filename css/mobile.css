@@ -110,6 +110,6 @@
   /* Navigation des semaines : boutons un peu plus étroits et libellé sur
      une seule ligne. */
   .planning-mobile .week-nav { gap: 4px; }
-  .planning-mobile .week-step, .planning-mobile .today-btn, .planning-mobile .week-spacer { min-width: 36px; width: 36px; }
+  .week-nav > .week-step, .week-nav > .today-btn, .week-nav > .week-spacer { width: 36px; height: 36px; }
   .planning-mobile .week-tag { font-size: .7rem; letter-spacing: .02em; white-space: nowrap; }
 }

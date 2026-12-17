@@ -82,12 +82,12 @@ function weekNav(ctx) {
   const tag = weekOffset === 0 ? 'Semaine courante' : weekOffset < 0 ? 'Semaine passée' : 'Semaine à venir';
   const spacer = '<span class="week-spacer" aria-hidden="true"></span>';
   return `<div class="week-nav">
-      <button class="btn btn-ghost week-step" data-nav="-1" ${canPrev ? '' : 'disabled'} title="Semaine précédente" aria-label="Semaine précédente">‹</button>
+      <button class="btn btn-ghost week-step" data-nav="-1" ${canPrev ? '' : 'disabled'} title="Semaine précédente" aria-label="Semaine précédente">${icon('prev')}</button>
       ${weekOffset !== 0 ? todayBtn(ctx.now) : spacer}
       <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
         <strong title="${esc(weekLabel(ctx.week))}">${esc(weekDates(ctx.week))}</strong></div>
       ${spacer}
-      <button class="btn btn-ghost week-step" data-nav="1" ${canNext ? '' : 'disabled'} title="Semaine suivante" aria-label="Semaine suivante">›</button>
+      <button class="btn btn-ghost week-step" data-nav="1" ${canNext ? '' : 'disabled'} title="Semaine suivante" aria-label="Semaine suivante">${icon('next')}</button>
     </div>`;
 }
 
