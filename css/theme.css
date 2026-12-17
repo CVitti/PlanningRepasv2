@@ -36,8 +36,6 @@
   /* Couleurs des plats placés plusieurs fois (bordure des cartes). */
   --dup-0: #e06666; --dup-1: #4a8fe0; --dup-2: #4caf50; --dup-3: #d9a800; --dup-4: #8e6ad8;
   --dup-5: #d6559c; --dup-6: #1fa69a; --dup-7: #e98a2f; --dup-8: #5c6fe0; --dup-9: #93a81a;
-  /* Portion déjà passée : même teinte, assombrie. */
-  --dup-past-mix: #000 45%;
 
   /* Badges : fond pastel et texte foncé de la même teinte. */
   --b-neutral-bg: #e4e1da; --b-neutral-fg: #3d3a35;
@@ -158,7 +156,6 @@
   /* Plats répétés : teintes vives pour ressortir sur les cartes sombres. */
   --dup-0: #ff8f8f; --dup-1: #7fb3ff; --dup-2: #7fd27a; --dup-3: #f5cf4a; --dup-4: #b39bff;
   --dup-5: #ff8fcb; --dup-6: #5fd6c9; --dup-7: #ffb06b; --dup-8: #95a4ff; --dup-9: #cbe05a;
-  --dup-past-mix: #000 55%;
 
   /* Badges : fond vif et texte très foncé, lisibles sur les cartes sombres
      comme sur les cartes teintées. */
