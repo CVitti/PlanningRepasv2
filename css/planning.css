@@ -45,11 +45,23 @@
 .week-nav > .btn:hover:not(:disabled) { background: var(--surface-2); }
 .week-nav > .btn:disabled { box-shadow: none; opacity: .45; }
 /* Flèches seules, et retour à aujourd'hui en icône (voir weekNav). */
-.week-nav > .week-step { min-width: 40px; padding: 6px 0; font-size: 1.25rem; line-height: 1; }
+/* Flèches en icônes SVG (et non en caractères ‹ ›, petits et décalés
+   vers le haut selon la police) : même taille et même centrage que le
+   calendrier, dans des boutons carrés identiques. */
+.week-nav > .week-step,
 .week-nav > .today-btn,
-.week-nav > .week-spacer { flex: none; width: 40px; height: 40px; }
-.week-nav > .today-btn {
+.week-nav > .week-spacer {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 0;
+  height: 40px;
   padding: 0;
+}
+.week-nav > .week-step .ico { width: 22px; height: 22px; stroke-width: 2.4; }
+.week-nav > .today-btn {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   color: var(--accent-strong);
