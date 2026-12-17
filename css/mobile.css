@@ -30,13 +30,19 @@
   border: 1px solid var(--border);
 }
 .mslot + .mslot { margin-top: 6px; }
-.mslot.passed { filter: var(--passed-filter); opacity: var(--passed-opacity); background: var(--passed-bg); }
+/*
+ * Créneau dépassé : même rendu que la case sur ordinateur. Le fond
+ * --passed-bg est appliqué à pleine intensité, seul le contenu est grisé et
+ * estompé ; la bordure d'un créneau simple s'estompe comme celle de la carte.
+ */
+.mslot.passed { background: var(--passed-bg); border-color: color-mix(in srgb, var(--border) 40%, transparent); }
+.mslot.passed > * { filter: var(--passed-filter); opacity: var(--passed-opacity); }
 /* Prochain repas à venir : seul créneau sur le fond du jour en cours. */
 .mslot.next:not(.dish-warn) { background: var(--today); }
 /* Plat répété : bordure de sa couleur, assombrie une fois la portion passée. */
 .mslot.dup { border: 2px solid var(--dup); }
-.mslot.passed.dup { filter: none; opacity: 1; border-color: color-mix(in srgb, var(--dup), var(--dup-past-mix)); }
-.mslot.passed.dup > * { opacity: var(--passed-opacity); }
+.mslot.passed.dup { border-color: color-mix(in srgb, var(--dup), var(--dup-past-mix)); }
+.mslot.passed.dup > * { filter: none; }
 .mslot-label { width: 76px; flex: none; font-size: .8rem; color: var(--text-muted); font-weight: 600; }
 .mslot-dish { flex: 1; font-weight: 500; }
 .mslot-go { color: var(--text-muted); font-size: 1.2rem; }
