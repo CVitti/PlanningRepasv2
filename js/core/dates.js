@@ -50,3 +50,9 @@ export function longLabel(key) {
   const d = fromKey(key);
   return `${DOW_LONG[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
+
+/** Date et heure d'un horodatage ISO : « mar. 15/12 à 18 h 20 ». */
+export function whenLabel(iso) {
+  const d = new Date(iso);
+  return `${shortLabel(toKey(d))} à ${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`;
+}

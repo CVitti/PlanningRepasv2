@@ -1,191 +1,184 @@
 # Planning repas
 
-Application web pour planifier les repas de la semaine (petit-déjeuner, midi,
-soir) et en tirer la liste de courses. Elle est en HTML, CSS et JavaScript
-natifs, sans dépendance ni étape de build, et hébergée sur GitHub Pages. Les
-données sont synchronisées entre tes appareils via un **Gist GitHub privé**.
+**Planning repas** sert à préparer les repas de la semaine et à en tirer la
+liste de courses. On l'utilise depuis un ordinateur ou un téléphone, et les
+données suivent d'un appareil à l'autre.
 
-## Fonctionnalités
+Adresse du site : **https://cvitti.github.io/PlanningRepasv2/**
 
-**Planning** (page principale)
-- Grille d'une semaine : une ligne par jour, colonnes petit-déjeuner, midi et
-  soir. Les en-têtes restent visibles au défilement et le jour courant est mis
-  en évidence.
-- **Fenêtre configurable** : jour et créneau de début et de fin, de 1 à 14
-  repas (hors petit-déjeuner). Les créneaux hors fenêtre sont grisés et
-  ignorés. Par défaut : vendredi soir → vendredi midi.
-- **Navigation** entre la semaine courante et les semaines précédentes ou
-  suivantes (combien : réglable). Les jours plus anciens sont purgés au
-  démarrage.
-- **Glisser-déposer** :
-  - depuis la liste des plats : remplace le contenu du créneau ;
-  - entre créneaux : déplacement si la cible est vide ou en repas libre,
-    interversion si elle contient un plat.
-- **Repas libre** : bouton « Libre » sur un créneau vide, note modifiable sur
-  place. Le bouton 🛒 l'ajoute à la liste de courses, avec sa note.
-- **Verrous** : un créneau peut être verrouillé (🔒). Il refuse alors les
-  dépôts et n'est pas touché par « Vider la semaine ». « Tout déverrouiller »
-  retire les verrous de la semaine affichée.
-- **Créneaux dépassés** : assombris après une heure réglable (9 h, 14 h et
-  21 h par défaut), mais toujours modifiables.
-- **Couleurs** :
-  - les plats placés au moins 2 fois dans la semaine partagent une couleur ;
-  - un plat à portions multiples placé un nombre de fois incompatible (par
-    exemple un plat « ×2 » placé une seule fois) est encadré en orange.
-- **Fiche d'un plat** (👁 au survol) : créneaux, ingrédients triés, tableau
-  nutritionnel, étapes. À côté de chaque quantité s'affiche le total pour les
-  portions restantes, par exemple « (600 g pour les 3 portions restantes) ».
-- **Liste des plats** à droite : filtres Tous / Petit-déjeuner / Midi / Soir,
-  bouton « Nouveau », modification et suppression au survol. Un plat placé
-  dans la semaine affichée est repéré par un liseré vert et un compteur.
+---
 
-**Catalogue** : 5 onglets, Ingrédients, Plats, Catégories, Magasins et Unités.
-- **Ingrédients** :
-  - unité, catégorie (« Autres » par défaut), magasin, équivalent en grammes ;
-  - valeurs nutritionnelles pour une quantité de référence (100 g par défaut) ;
-  - copie d'un ingrédient ;
-  - liste des plats qui l'utilisent, avec modification des quantités.
-- **Plats** :
-  - créneaux possibles et nombre de portions minimum par préparation (2 = un
-    plat préparé pour deux repas) ;
-  - composition par glisser-déposer, avec boutons −/+ (pas de 0,5) ;
-  - préparation avec bouton « Étape » et aperçu en direct ;
-  - tableau nutritionnel en direct ;
-  - copie d'un plat.
-- **Magasins** : nom et couleur, qui sert de repère dans la liste de courses.
-- **Unités** : regroupées par type. Un renommage met à jour toutes les
-  références.
-- Les suppressions d'un élément utilisé sont bloquées. Les doublons de nom
-  sont refusés (sans tenir compte de la casse), sauf pour les plats.
+## 1. Présentation
 
-**Liste de courses**
-- Import d'une semaine du planning (par défaut la semaine suivante). Les
-  quantités s'ajoutent aux articles non cochés du même ingrédient. Deux unités
-  différentes ne sont jamais additionnées.
-- Ajout manuel : seul le nom est obligatoire.
-- **Favoris** pour les achats réguliers : un clic les ajoute à la liste.
-- Articles groupés par magasin (avec sa couleur) puis par catégorie,
-  « Autres » en dernier.
-- Cases pour cocher un groupe ou toute la liste.
-- Quantité, unité, catégorie et magasin sont modifiables sur place.
-- Suppression d'un article ou de tous les articles cochés.
+### Le planning de la semaine
+- Une grille par semaine : un jour par ligne, et trois créneaux par jour
+  (petit-déjeuner, midi et soir).
+- La semaine n'a pas besoin de commencer le lundi. Elle peut aller par exemple
+  du vendredi soir au vendredi midi suivant, pour suivre le rythme des courses.
+- On place un plat en le **glissant** depuis la liste des plats. Un plat déjà
+  placé se déplace ou s'échange avec un autre de la même façon.
+- Un créneau peut être marqué **« Libre »** (restaurant, invitation…), avec
+  une note.
+- Un **cadenas** protège un créneau : il ne peut plus être modifié par erreur
+  et n'est pas effacé quand on vide la semaine.
+- Les repas passés sont grisés. Le prochain repas est mis en couleur et le
+  jour en cours est encadré.
+- Un plat placé plusieurs fois dans la semaine (préparé pour plusieurs repas)
+  prend la même couleur partout. S'il manque une portion, le plat est encadré
+  en orange.
+- Les flèches changent de semaine. L'icône **calendrier** ramène à la semaine
+  en cours.
 
-**Réglages** (roue dentée en haut à droite) :
-- fenêtre du planning, avec le nombre de repas calculé en direct ;
-- heures de dépassement des créneaux ;
-- nombre de semaines consultables ;
-- thème clair (Clair, Sauge, Menthe, Brume, Lavande, Pêche, Rose poudré), sombre ou automatique ;
-- export d'une sauvegarde ;
-- **import d'un fichier** (sauvegarde de ce site ou fichier de l'ancien site,
-  converti automatiquement) ;
-- déconnexion.
+### Le catalogue
+- **Ingrédients** : unité, rayon (catégorie), magasin et valeurs
+  nutritionnelles.
+- **Plats** : ingrédients et quantités par portion, créneaux possibles,
+  nombre de portions préparées en une fois, et étapes de la recette. Les
+  calories et les nutriments sont calculés automatiquement.
+- **Catégories**, **magasins** (chacun avec sa couleur) et **unités**.
 
-**Mobile** : consultation du planning (une carte par jour) et liste de
-courses, que l'on peut cocher en magasin. Le catalogue et les réglages
-(dont le choix du thème) restent accessibles.
+### La liste de courses
+- Un clic **importe une semaine du planning** : les ingrédients de tous les
+  plats sont additionnés et rangés par magasin, puis par rayon.
+- Le site prévient si la semaine a déjà été importée. Pour la semaine en
+  cours, les repas déjà passés ne sont pas repris.
+- On peut ajouter des articles à la main, et garder des **favoris** pour les
+  achats réguliers.
+- Sur le téléphone, la liste se coche en magasin.
 
-**Synchronisation**
-- Indicateur dans le header : « ↑ Sync... », « ✓ Synchronisé » ou
-  « ⚠ Erreur sync » (un clic relance la sauvegarde).
-- Si le Gist a été modifié depuis un autre appareil, l'application le signale
-  au lieu d'écraser tes données.
+### Sur le téléphone
+- Le planning s'affiche jour par jour, et la liste de courses se coche d'un
+  doigt.
+- Le site peut être **installé sur l'écran d'accueil** comme une application.
 
-## Créer le token GitHub
+### Les réglages (roue dentée en haut à droite)
+- Début et fin de la semaine, heures à partir desquelles un repas est passé,
+  nombre de semaines consultables.
+- Thème de couleurs : plusieurs thèmes clairs, un sombre, ou automatique.
+- Sauvegarde dans un fichier et restauration.
 
-1. Connecte-toi à GitHub, puis ouvre
-   [Settings → Developer settings → Personal access tokens → Tokens (classic)](https://github.com/settings/tokens/new?scopes=gist&description=Planning%20repas).
-   Le lien pré-coche le bon scope.
-2. Coche **uniquement** le scope `gist` et choisis une durée de validité.
-3. Clique sur **Generate token** et copie le token (`ghp_…`) : GitHub ne
-   l'affiche qu'une fois.
+---
 
-Le token reste uniquement dans le navigateur de l'appareil (`localStorage`).
-Ne le partage jamais : il donne accès à tes Gists.
+## 2. Créer son accès
 
-## Premier lancement
+Le site n'a pas de compte à lui : les données sont rangées dans **ton propre
+espace GitHub**, dans un « Gist » privé, c'est-à-dire un petit fichier que
+toi seul peux voir. Chaque personne qui utilise le site a donc ses propres
+données, séparées de celles des autres. Il faut :
 
-1. Ouvre le site et colle ton token, puis **Valider**.
-2. Choisis **Créer un Gist privé**, ou saisis l'identifiant d'un Gist
-   existant. Un Gist vide reçoit des données d'exemple.
-3. Note l'identifiant du Gist (bouton **Copier**) : il sert à connecter tes
-   autres appareils.
+### Étape 1 — Un compte GitHub (gratuit)
+Si tu n'en as pas, crée-le sur **https://github.com/signup**.
 
-**Reprendre les données de l'ancien site** : dans **Réglages → Importer un
-fichier JSON**, choisis le fichier exporté de l'ancien site. Il est converti
-automatiquement :
-- plat « double » → 2 portions ;
-- « both » → midi + soir ;
-- repas libres et notes conservés.
+### Étape 2 — Une clé d'accès (« token »)
+Le site a besoin de cette clé pour lire et enregistrer tes données dans ton
+espace GitHub.
 
-Le Gist de l'ancien site n'est pas modifié. Si on le saisit directement,
-l'application refuse de l'utiliser pour ne pas casser l'ancien site.
+1. Connecté à GitHub, ouvre
+   **https://github.com/settings/tokens/new?scopes=gist&description=Planning%20repas**.
+   La page est déjà préremplie.
+2. Vérifie que seule la case **`gist`** est cochée. Choisis une durée de
+   validité, par exemple « No expiration » pour ne pas avoir à la refaire.
+3. Clique sur **Generate token** en bas de la page.
+4. **Copie la clé** affichée (elle commence par `ghp_`) : GitHub ne la montre
+   qu'une seule fois.
 
-Une autre personne peut utiliser la même adresse avec son propre token et son
-propre Gist : ses données sont séparées des tiennes. Sur un appareil partagé,
-utilise **Réglages → Se déconnecter de cet appareil**.
+La clé reste uniquement dans le navigateur de l'appareil. Ne la partage
+jamais : elle donne accès à tes Gists.
 
-## Accéder au site depuis un autre appareil
+### Étape 3 — Le premier lancement
+1. Ouvre **https://cvitti.github.io/PlanningRepasv2/**.
+2. Colle la clé puis clique sur **Valider**.
+3. Clique sur **Créer un Gist privé** : le site crée ton espace de données et
+   le remplit avec quelques exemples.
+4. **Note l'identifiant du Gist** affiché (bouton **Copier**) : il sert à
+   ouvrir les mêmes données sur tes autres appareils. Tu le retrouves aussi
+   dans les Réglages, rubrique « Compte ».
 
-1. Ouvre l'adresse du site (GitHub Pages, voir plus bas).
-2. Saisis un token (le même ou un nouveau, avec le scope `gist`).
-3. À l'étape 2, colle l'**identifiant du Gist** dans « Identifiant d'un Gist
-   existant ». L'application démarre directement.
+Tes Gists sont visibles à tout moment sur **https://gist.github.com/**.
 
-### Raccourci sur l'écran d'accueil du téléphone
+### Sur un autre appareil (téléphone, autre ordinateur)
+1. Ouvre l'adresse du site et colle ta clé (la même, ou une nouvelle créée à
+   l'étape 2).
+2. Colle l'**identifiant du Gist** dans « Identifiant d'un Gist existant »,
+   puis **Utiliser ce Gist**.
 
+### Installer le site sur le téléphone
+- **iPhone (Safari)** : bouton Partager → **Sur l'écran d'accueil**.
 - **Android (Chrome)** : menu ⋮ → **Ajouter à l'écran d'accueil** (ou
   **Installer l'application**).
-- **iPhone (Safari)** : bouton Partager → **Sur l'écran d'accueil**.
 
-Le site s'ouvre alors en plein écran, comme une application. Sur iPhone,
-l'application de l'écran d'accueil ne partage pas la mémoire de Safari :
-il faut y saisir une fois le token et l'identifiant du Gist.
+Sur iPhone, l'application de l'écran d'accueil ne partage pas la mémoire de
+Safari : il faut y saisir une fois la clé et l'identifiant du Gist.
 
-**Voir une nouvelle version** : toucher le **bol du logo**, en haut à gauche.
-C'est l'équivalent de Ctrl+F5, utilisable aussi dans l'application installée
-(qui n'a pas de bouton « actualiser ») :
-1. les modifications en attente sont d'abord synchronisées ;
-2. chaque fichier du site est re-téléchargé sans passer par le cache. Sans ce
-   bouton, GitHub Pages laisse le navigateur garder les fichiers environ
-   10 minutes ;
-3. la page est rechargée, et un message indique la version chargée.
+---
 
-L'icône de l'écran d'accueil n'est mise à jour qu'en supprimant puis en
-recréant le raccourci. N'efface pas les données du site pour forcer la mise à
-jour : le token et l'identifiant du Gist y sont enregistrés.
+## 3. Guide de démarrage
 
-## Mise en ligne sur GitHub Pages
+Le site démarre avec quelques données d'exemple. Tu peux les modifier ou les
+supprimer au fur et à mesure. L'ordre conseillé :
 
-Dans le dépôt : **Settings → Pages → Build and deployment → Deploy from a
-branch**, branche `main`, dossier `/ (root)`. Le site est ensuite servi à
-l'adresse `https://<utilisateur>.github.io/<dépôt>/`. Tous les chemins sont
-relatifs.
+### 1. Régler sa semaine (Réglages)
+- **Fenêtre du planning** : le jour et le repas qui ouvrent la semaine, puis
+  ceux qui la ferment. Le nombre de repas s'affiche en direct. Exemple : du
+  vendredi soir au vendredi midi si tu fais les courses le vendredi.
+- **Créneaux dépassés** : l'heure à partir de laquelle un repas est considéré
+  comme passé (par défaut 9 h, 14 h et 21 h).
+- **Navigation** : le nombre de semaines passées et à venir consultables. Les
+  semaines plus anciennes sont effacées automatiquement.
+- **Thème** : au choix. Il est propre à chaque appareil.
 
-## Développement
+### 2. Préparer le catalogue (onglet Catalogue)
+Dans cet ordre, car chaque étape sert à la suivante :
+1. **Magasins** : les enseignes où tu fais tes courses, chacune avec une
+   couleur. La liste de courses est rangée par magasin.
+2. **Catégories** : les rayons (fruits et légumes, épicerie…). « Autres »
+   existe toujours et sert par défaut.
+3. **Unités** : les plus courantes sont déjà là (g, kg, cl, unité…). Ajoute
+   celles qui te manquent.
+4. **Ingrédients** : nom, unité, rayon et magasin. Pour une unité qui n'est
+   pas un poids (une pièce, une boîte…), indique son équivalent en grammes :
+   il sert au calcul des calories. Les valeurs nutritionnelles sont
+   facultatives.
+5. **Plats** : glisse les ingrédients dans la composition et règle les
+   quantités **pour une portion**. Indique :
+   - les créneaux où le plat peut être servi (petit-déjeuner, midi, soir) ;
+   - le nombre de portions préparées en une fois (2 pour un plat cuisiné pour
+     deux repas) ;
+   - les étapes de la recette, si tu veux.
 
-- Tester en local via un serveur HTTP (les modules JavaScript ne
-  fonctionnent pas en `file://`) :
-  ```bash
-  python3 -m http.server 8000
-  ```
-  puis ouvrir http://localhost:8000.
-- Tests du calcul des semaines et de la nutrition (Node.js, sans
-  dépendance) :
-  ```bash
-  node tests/week.test.mjs
-  ```
-- **Version** affichée en bas de page (`js/version.js`), à incrémenter à
-  chaque commit :
-  - majeure pour une refonte incompatible ;
-  - mineure pour une fonctionnalité ;
-  - correctif pour un `fix` ou un `style`.
+Changer l'unité d'un ingrédient déjà utilisé : le site propose de convertir
+les quantités des plats concernés (par exemple 80 g → 0,08 kg).
 
-### Organisation du code
+### 3. Remplir la semaine (onglet Planning)
+- Glisse les plats de la liste de droite vers les créneaux. Les filtres en
+  haut de la liste montrent les plats d'un seul créneau.
+- Un plat de petit-déjeuner se place en un clic sur tous les
+  petits-déjeuners de la semaine, avec le bouton calendrier de sa carte.
+- **Libre** sur un créneau vide marque un repas hors maison. Le bouton panier
+  l'ajoute à la liste de courses comme pense-bête.
+- Le **cadenas** d'un créneau le protège. La corbeille en haut à droite vide
+  la semaine, sauf les créneaux protégés.
+- L'œil d'un plat ouvre sa fiche : ingrédients, quantités pour les portions
+  restantes, valeurs nutritionnelles et recette.
 
-| Dossier | Rôle |
-| --- | --- |
-| `js/core/` | Socle : accès au Gist, `Storage` (mémoire + sauvegarde temporisée), dates locales, modales, toasts, thème |
-| `js/model/` | Règles métier : format des données et conversion, calcul des semaines, nutrition, planning, courses, catalogue |
-| `js/views/` | Un fichier par écran ou formulaire |
-| `css/` | Thèmes, composants, un fichier par écran, affichage mobile |
-| `tests/` | Tests sans dépendance |
+### 4. Faire les courses (onglet Courses)
+1. Sur l'ordinateur, choisis la semaine avec les flèches de « Importer une
+   semaine » (la semaine suivante par défaut), puis **Importer**.
+2. Complète avec des articles ajoutés à la main ou avec tes **favoris**.
+3. En magasin, coche les articles sur le téléphone. Supprime ensuite les
+   articles cochés avec **Supprimer les cochés**.
+
+### 5. Au quotidien
+- **Synchronisation** : l'indicateur en haut affiche « ✓ Synchronisé » quand
+  tout est enregistré. Si les données ont été modifiées sur un autre appareil,
+  le site le signale au lieu d'écraser quoi que ce soit.
+- **Voir une nouvelle version du site** : touche le **bol** du logo, en haut
+  à gauche. C'est l'équivalent de Ctrl+F5, utile surtout dans l'application
+  installée sur le téléphone.
+- **Sauvegarde** : Réglages → **Exporter une sauvegarde** enregistre toutes
+  les données dans un fichier. **Importer un fichier JSON** les restaure. Ce
+  bouton accepte aussi le fichier exporté de l'ancien site, converti
+  automatiquement.
+- **Appareil partagé** : Réglages → **Se déconnecter de cet appareil** efface
+  la clé et l'identifiant du Gist de ce navigateur. Les données restent dans
+  le Gist.
