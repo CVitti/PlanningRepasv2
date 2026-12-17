@@ -70,19 +70,22 @@ const rerender = () => renderPlanning(document.getElementById('view'));
 /*
  * Navigation : « Précédente » et « Suivante » sont toujours présents
  * (désactivés en bout de plage) et le titre a une largeur minimale, pour
- * que rien ne bouge d'une semaine à l'autre. Le retour à la semaine
- * courante est un bouton à part (currentWeekBtn), placé hors de ce bloc.
+ * que rien ne bouge d'une semaine à l'autre. Sur ordinateur, le retour à
+ * la semaine courante (currentWeekBtn) est placé hors de ce bloc ; sur
+ * mobile, il est passé dans `extra` pour rester sur la même ligne, et les
+ * libellés (.nav-label) sont masqués pour ne garder que les flèches.
  */
-function weekNav(ctx) {
+function weekNav(ctx, extra = '') {
   const { settings } = ctx;
   const canPrev = weekOffset > -settings.weeksBefore;
   const canNext = weekOffset < settings.weeksAfter;
   const tag = weekOffset === 0 ? 'Semaine courante' : weekOffset < 0 ? 'Semaine passée' : 'Semaine à venir';
   return `<div class="week-nav">
-      <button class="btn btn-ghost" data-nav="-1" ${canPrev ? '' : 'disabled'}>‹ Précédente</button>
+      <button class="btn btn-ghost week-step" data-nav="-1" ${canPrev ? '' : 'disabled'} title="Semaine précédente" aria-label="Semaine précédente">‹<span class="nav-label"> Précédente</span></button>
       <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
         <strong title="${esc(weekLabel(ctx.week))}">${esc(weekDates(ctx.week))}</strong></div>
-      <button class="btn btn-ghost" data-nav="1" ${canNext ? '' : 'disabled'}>Suivante ›</button>
+      <button class="btn btn-ghost week-step" data-nav="1" ${canNext ? '' : 'disabled'} title="Semaine suivante" aria-label="Semaine suivante"><span class="nav-label">Suivante </span>›</button>
+      ${extra}
     </div>`;
 }
 
@@ -442,8 +445,7 @@ function renderMobile(ctx) {
   const today = toKey(now);
   const nextSlot = nextSlotId(ctx);
   const el = html(`<div class="planning-mobile">
-      ${weekNav(ctx)}
-      ${currentWeekBtn()}
+      ${weekNav(ctx, currentWeekBtn() || '<span class="current-week week-spacer" aria-hidden="true"></span>')}
       ${week.days.map((day) => {
         const slots = SLOTS.filter((s) => day.slots[s]);
         if (!slots.length) return '';

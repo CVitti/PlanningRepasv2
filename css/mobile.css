@@ -8,7 +8,23 @@
    quand renderMobile() est appelé. */
 .planning-mobile { display: flex; flex-direction: column; gap: 12px; }
 .planning-mobile .week-nav { justify-content: space-between; }
-.planning-mobile .current-week { align-self: center; }
+/* Navigation compacte : flèches seules, et le retour à la semaine courante
+   sur la même ligne (en deux lignes de texte, comme le titre) plutôt
+   qu'en dessous. */
+.planning-mobile .week-nav .nav-label { display: none; }
+.planning-mobile .week-step { min-width: 40px; padding: 6px 0; font-size: 1.25rem; line-height: 1; }
+.planning-mobile .week-nav .current-week {
+  flex: none;
+  padding: 4px 10px;
+  font-size: .78rem;
+  line-height: 1.15;
+  white-space: normal;
+  width: 6.4em;
+  text-align: center;
+}
+/* Semaine courante : place réservée mais vide, pour que les flèches ne
+   bougent pas quand le bouton apparaît ou disparaît. */
+.planning-mobile .week-spacer { visibility: hidden; }
 .mday {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -44,6 +60,9 @@
 .mslot.dup { border: 2px solid var(--dup); }
 .mslot.passed.dup { border-color: var(--dup); }
 .mslot.passed.dup > * { filter: none; }
+/* Portions incomplètes : l'alerte n'a plus d'objet une fois le repas passé,
+   la case reprend le gris des autres repas passés (comme sur ordinateur). */
+.mslot.passed.dish-warn { background: var(--passed-bg) !important; outline-color: color-mix(in srgb, var(--text-muted) 45%, transparent); }
 .mslot-label { width: 76px; flex: none; font-size: .8rem; color: var(--text-muted); font-weight: 600; }
 .mslot-dish { flex: 1; font-weight: 500; }
 .mslot-go { color: var(--text-muted); font-size: 1.2rem; }
@@ -97,4 +116,13 @@
      toujours visibles, sous le contenu (et non par-dessus le nom). */
   .ccard .card-actions { position: static; opacity: 1; justify-content: flex-end; margin-top: 4px; }
   .ing-card { height: auto; }
+}
+
+/* Très petits écrans (320 px, iPhone SE 1re génération) : l'en-tête
+   resserré tient sans défilement horizontal. */
+@media (max-width: 380px) {
+  .app-header { gap: 4px; padding: 0 6px; }
+  .main-nav { gap: 0; }
+  .main-nav a { padding: 8px 6px; font-size: .9rem; }
+  .header-right { gap: 4px; }
 }
