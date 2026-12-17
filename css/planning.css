@@ -35,20 +35,24 @@
  * Navigation entre semaines : boutons sur fond de surface, bordure et texte
  * plus marqués, pour ressortir sur le fond teinté de chaque thème.
  */
-.week-nav > .btn {
+.week-nav > .btn,
+.import-week > .week-step {
   background: var(--surface);
   border-color: color-mix(in srgb, var(--border), var(--text) 22%);
   color: var(--text);
   font-weight: 600;
   box-shadow: var(--shadow);
 }
-.week-nav > .btn:hover:not(:disabled) { background: var(--surface-2); }
-.week-nav > .btn:disabled { box-shadow: none; opacity: .45; }
-/* Flèches seules, et retour à aujourd'hui en icône (voir weekNav). */
+.week-nav > .btn:hover:not(:disabled),
+.import-week > .week-step:hover:not(:disabled) { background: var(--surface-2); }
+.week-nav > .btn:disabled,
+.import-week > .week-step:disabled { box-shadow: none; opacity: .45; }
 /* Flèches en icônes SVG (et non en caractères ‹ ›, petits et décalés
    vers le haut selon la police) : même taille et même centrage que le
-   calendrier, dans des boutons carrés identiques. */
+   calendrier, dans des boutons carrés identiques. Les mêmes flèches
+   servent au choix de la semaine à importer dans la liste de courses. */
 .week-nav > .week-step,
+.import-week > .week-step,
 .week-nav > .today-btn,
 .week-nav > .week-spacer {
   flex: none;
@@ -60,14 +64,14 @@
   height: 40px;
   padding: 0;
 }
-.week-nav > .week-step .ico { width: 22px; height: 22px; stroke-width: 2.4; }
+.week-step .ico { width: 22px; height: 22px; stroke-width: 2.4; }
 .week-nav > .today-btn {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   color: var(--accent-strong);
 }
 .week-nav > .today-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
-.today-btn svg { width: 22px; height: 22px; }
+.today-btn svg { width: 26px; height: 26px; }
 .week-tag {
   font-size: .75rem;
   font-weight: 600;

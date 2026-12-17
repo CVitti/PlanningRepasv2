@@ -72,12 +72,12 @@ function importCard() {
   return `<div class="panel">
       <h3>Importer une semaine</h3>
       <div class="import-week" aria-label="Semaine à importer">
-        <button class="btn btn-ghost" data-act="import-week" data-step="-1" ${canPrev ? '' : 'disabled'}
-          title="Semaine précédente" aria-label="Semaine précédente">‹</button>
+        <button class="btn btn-ghost week-step" data-act="import-week" data-step="-1" ${canPrev ? '' : 'disabled'}
+          title="Semaine précédente" aria-label="Semaine précédente">${icon('prev')}</button>
         <div class="week-title" aria-live="polite"><span class="week-tag ${o === 0 ? 'current' : ''}">${tag}</span>
           <strong>${w ? esc(weekDates(w.week)) : '—'}</strong></div>
-        <button class="btn btn-ghost" data-act="import-week" data-step="1" ${canNext ? '' : 'disabled'}
-          title="Semaine suivante" aria-label="Semaine suivante">›</button>
+        <button class="btn btn-ghost week-step" data-act="import-week" data-step="1" ${canNext ? '' : 'disabled'}
+          title="Semaine suivante" aria-label="Semaine suivante">${icon('next')}</button>
       </div>
       <button class="btn btn-primary import-btn" data-act="import">Importer</button>
     </div>`;
