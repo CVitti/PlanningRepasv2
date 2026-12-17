@@ -68,42 +68,31 @@ const rerender = () => renderPlanning(document.getElementById('view'));
 /* ---------- Barre de navigation entre semaines ---------- */
 
 /*
- * Navigation : « Précédente » et « Suivante » sont toujours présents
- * (désactivés en bout de plage) et le titre a une largeur minimale, pour
- * que rien ne bouge d'une semaine à l'autre. Sur ordinateur, le retour à
- * la semaine courante (currentWeekBtn) est placé hors de ce bloc.
- * Sur mobile (`mobile`), les libellés (.nav-label) sont masqués pour ne
- * garder que les flèches, aux extrémités ; le retour à aujourd'hui devient
- * une icône juste après « ‹ », et une place vide symétrique avant « › »
- * garde le titre centré. Sur la semaine courante, l'icône est remplacée
- * par une place vide, pour que le titre ne bouge pas.
+ * Navigation (ordinateur et mobile) : flèches « ‹ » et « › » aux
+ * extrémités, toujours présentes (désactivées en bout de plage). Le retour
+ * à la semaine courante est une icône juste après « ‹ », et une place vide
+ * de même largeur avant « › » garde le titre centré. Sur la semaine
+ * courante, l'icône laisse sa place vide : rien ne bouge d'une semaine à
+ * l'autre.
  */
-function weekNav(ctx, mobile = false) {
+function weekNav(ctx) {
   const { settings } = ctx;
   const canPrev = weekOffset > -settings.weeksBefore;
   const canNext = weekOffset < settings.weeksAfter;
   const tag = weekOffset === 0 ? 'Semaine courante' : weekOffset < 0 ? 'Semaine passée' : 'Semaine à venir';
   const spacer = '<span class="week-spacer" aria-hidden="true"></span>';
-  const today = weekOffset !== 0 ? todayBtn(ctx.now) : spacer;
   return `<div class="week-nav">
-      <button class="btn btn-ghost week-step" data-nav="-1" ${canPrev ? '' : 'disabled'} title="Semaine précédente" aria-label="Semaine précédente">‹<span class="nav-label"> Précédente</span></button>
-      ${mobile ? today : ''}
+      <button class="btn btn-ghost week-step" data-nav="-1" ${canPrev ? '' : 'disabled'} title="Semaine précédente" aria-label="Semaine précédente">‹</button>
+      ${weekOffset !== 0 ? todayBtn(ctx.now) : spacer}
       <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
         <strong title="${esc(weekLabel(ctx.week))}">${esc(weekDates(ctx.week))}</strong></div>
-      ${mobile ? spacer : ''}
-      <button class="btn btn-ghost week-step" data-nav="1" ${canNext ? '' : 'disabled'} title="Semaine suivante" aria-label="Semaine suivante"><span class="nav-label">Suivante </span>›</button>
+      ${spacer}
+      <button class="btn btn-ghost week-step" data-nav="1" ${canNext ? '' : 'disabled'} title="Semaine suivante" aria-label="Semaine suivante">›</button>
     </div>`;
 }
 
-/** Retour à la semaine courante (rien quand on y est déjà). */
-function currentWeekBtn() {
-  return weekOffset !== 0
-    ? '<button class="btn btn-tinted act-view current-week" data-nav="0" title="Revenir à la semaine courante">Semaine courante</button>'
-    : '';
-}
-
 /**
- * Retour à la semaine courante, version mobile : un calendrier portant le
+ * Retour à la semaine courante : un calendrier portant le
  * numéro du jour, pour faire comprendre que l'appui ramène à aujourd'hui.
  * Le numéro est écrit dans le SVG (et non dans icons.js) car il change
  * chaque jour.
@@ -156,7 +145,6 @@ function renderDesktop(ctx) {
   const el = html(`<div class="planning-page">
       <section class="planning-main">
         <div class="planning-toolbar">
-          <div class="toolbar-left">${currentWeekBtn()}</div>
           ${weekNav(ctx)}
           <div class="toolbar-actions">
             ${P.weekHasLocks(week) ? actBtn('unlock', 'Tout déverrouiller', { act: 'unlock-all', cls: 'act-lg' }) : ''}
@@ -466,7 +454,7 @@ function renderMobile(ctx) {
   const today = toKey(now);
   const nextSlot = nextSlotId(ctx);
   const el = html(`<div class="planning-mobile">
-      ${weekNav(ctx, true)}
+      ${weekNav(ctx)}
       ${week.days.map((day) => {
         const slots = SLOTS.filter((s) => day.slots[s]);
         if (!slots.length) return '';

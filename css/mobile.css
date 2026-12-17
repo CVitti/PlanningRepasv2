@@ -8,20 +8,6 @@
    quand renderMobile() est appelé. */
 .planning-mobile { display: flex; flex-direction: column; gap: 12px; }
 .planning-mobile .week-nav { justify-content: space-between; }
-/* Navigation compacte : flèches seules aux extrémités, et le retour à
-   aujourd'hui en icône sur la même ligne (voir weekNav). */
-.planning-mobile .week-nav .nav-label { display: none; }
-.planning-mobile .week-step { min-width: 40px; padding: 6px 0; font-size: 1.25rem; line-height: 1; }
-.planning-mobile .today-btn,
-.planning-mobile .week-spacer { flex: none; width: 40px; height: 40px; }
-.planning-mobile .today-btn {
-  padding: 0;
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent-strong);
-}
-.planning-mobile .today-btn:hover { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
-.planning-mobile .today-btn svg { width: 22px; height: 22px; }
 .mday {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -72,9 +58,8 @@
   .main-nav a { padding: 8px 12px; }
   #view { padding: 12px 10px 20px; }
 
-  /* Les deux boutons et le titre tiennent sur une seule ligne. */
+  /* Flèches, icône et titre tiennent sur une seule ligne. */
   .week-nav { width: 100%; flex-wrap: nowrap; gap: 6px; }
-  .week-nav .btn { padding: 8px 10px; white-space: nowrap; }
   .week-title { flex: 1; text-align: center; min-width: 0; padding: 0 2px; }
   .week-title strong { font-size: .9rem; }
 
