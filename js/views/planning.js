@@ -71,21 +71,27 @@ const rerender = () => renderPlanning(document.getElementById('view'));
  * Navigation : « Précédente » et « Suivante » sont toujours présents
  * (désactivés en bout de plage) et le titre a une largeur minimale, pour
  * que rien ne bouge d'une semaine à l'autre. Sur ordinateur, le retour à
- * la semaine courante (currentWeekBtn) est placé hors de ce bloc ; sur
- * mobile, il est passé dans `extra` pour rester sur la même ligne, et les
- * libellés (.nav-label) sont masqués pour ne garder que les flèches.
+ * la semaine courante (currentWeekBtn) est placé hors de ce bloc.
+ * Sur mobile (`mobile`), les libellés (.nav-label) sont masqués pour ne
+ * garder que les flèches, aux extrémités ; le retour à aujourd'hui devient
+ * une icône juste après « ‹ », et une place vide symétrique avant « › »
+ * garde le titre centré. Sur la semaine courante, l'icône est remplacée
+ * par une place vide, pour que le titre ne bouge pas.
  */
-function weekNav(ctx, extra = '') {
+function weekNav(ctx, mobile = false) {
   const { settings } = ctx;
   const canPrev = weekOffset > -settings.weeksBefore;
   const canNext = weekOffset < settings.weeksAfter;
   const tag = weekOffset === 0 ? 'Semaine courante' : weekOffset < 0 ? 'Semaine passée' : 'Semaine à venir';
+  const spacer = '<span class="week-spacer" aria-hidden="true"></span>';
+  const today = weekOffset !== 0 ? todayBtn(ctx.now) : spacer;
   return `<div class="week-nav">
       <button class="btn btn-ghost week-step" data-nav="-1" ${canPrev ? '' : 'disabled'} title="Semaine précédente" aria-label="Semaine précédente">‹<span class="nav-label"> Précédente</span></button>
+      ${mobile ? today : ''}
       <div class="week-title"><span class="week-tag ${weekOffset === 0 ? 'current' : ''}">${tag}</span>
         <strong title="${esc(weekLabel(ctx.week))}">${esc(weekDates(ctx.week))}</strong></div>
+      ${mobile ? spacer : ''}
       <button class="btn btn-ghost week-step" data-nav="1" ${canNext ? '' : 'disabled'} title="Semaine suivante" aria-label="Semaine suivante"><span class="nav-label">Suivante </span>›</button>
-      ${extra}
     </div>`;
 }
 
@@ -94,6 +100,21 @@ function currentWeekBtn() {
   return weekOffset !== 0
     ? '<button class="btn btn-tinted act-view current-week" data-nav="0" title="Revenir à la semaine courante">Semaine courante</button>'
     : '';
+}
+
+/**
+ * Retour à la semaine courante, version mobile : un calendrier portant le
+ * numéro du jour, pour faire comprendre que l'appui ramène à aujourd'hui.
+ * Le numéro est écrit dans le SVG (et non dans icons.js) car il change
+ * chaque jour.
+ */
+function todayBtn(now) {
+  return `<button class="btn today-btn" data-nav="0" title="Revenir à aujourd’hui" aria-label="Revenir à aujourd’hui">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>
+        <text x="12" y="18.6" text-anchor="middle" font-size="8" font-weight="800" font-family="system-ui, sans-serif"
+          fill="currentColor" stroke="none">${now.getDate()}</text></svg></button>`;
 }
 
 function handleNav(e) {
@@ -445,7 +466,7 @@ function renderMobile(ctx) {
   const today = toKey(now);
   const nextSlot = nextSlotId(ctx);
   const el = html(`<div class="planning-mobile">
-      ${weekNav(ctx, currentWeekBtn() || '<span class="current-week week-spacer" aria-hidden="true"></span>')}
+      ${weekNav(ctx, true)}
       ${week.days.map((day) => {
         const slots = SLOTS.filter((s) => day.slots[s]);
         if (!slots.length) return '';

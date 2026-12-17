@@ -8,23 +8,20 @@
    quand renderMobile() est appelé. */
 .planning-mobile { display: flex; flex-direction: column; gap: 12px; }
 .planning-mobile .week-nav { justify-content: space-between; }
-/* Navigation compacte : flèches seules, et le retour à la semaine courante
-   sur la même ligne (en deux lignes de texte, comme le titre) plutôt
-   qu'en dessous. */
+/* Navigation compacte : flèches seules aux extrémités, et le retour à
+   aujourd'hui en icône sur la même ligne (voir weekNav). */
 .planning-mobile .week-nav .nav-label { display: none; }
 .planning-mobile .week-step { min-width: 40px; padding: 6px 0; font-size: 1.25rem; line-height: 1; }
-.planning-mobile .week-nav .current-week {
-  flex: none;
-  padding: 4px 10px;
-  font-size: .78rem;
-  line-height: 1.15;
-  white-space: normal;
-  width: 6.4em;
-  text-align: center;
+.planning-mobile .today-btn,
+.planning-mobile .week-spacer { flex: none; width: 40px; height: 40px; }
+.planning-mobile .today-btn {
+  padding: 0;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent-strong);
 }
-/* Semaine courante : place réservée mais vide, pour que les flèches ne
-   bougent pas quand le bouton apparaît ou disparaît. */
-.planning-mobile .week-spacer { visibility: hidden; }
+.planning-mobile .today-btn:hover { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
+.planning-mobile .today-btn svg { width: 22px; height: 22px; }
 .mday {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -125,4 +122,9 @@
   .main-nav { gap: 0; }
   .main-nav a { padding: 8px 6px; font-size: .9rem; }
   .header-right { gap: 4px; }
+  /* Navigation des semaines : boutons un peu plus étroits et libellé sur
+     une seule ligne. */
+  .planning-mobile .week-nav { gap: 4px; }
+  .planning-mobile .week-step, .planning-mobile .today-btn, .planning-mobile .week-spacer { min-width: 36px; width: 36px; }
+  .planning-mobile .week-tag { font-size: .7rem; letter-spacing: .02em; white-space: nowrap; }
 }
