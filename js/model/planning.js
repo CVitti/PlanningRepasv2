@@ -1,7 +1,8 @@
 /*
  * planning.js — Contenu des créneaux du planning.
  *
- * Une case = { dish: id } (plat), { free: true, note? } (repas libre),
+ * Une case = { dish: id } (plat), { free: true, note?, ingredients? } (repas
+ * libre ; ingredients : identifiants d'ingrédients, sans quantité),
  * éventuellement { locked: true } (verrou manuel). Le verrou manuel protège
  * la case : pas de dépôt et « Vider la semaine » ne la touche pas. Les
  * verrous sont rattachés à la date : ils ne concernent que leur semaine.
@@ -45,6 +46,14 @@ export function setFree(key, slot, note = '') {
   const cell = { free: true };
   if (note.trim()) cell.note = note.trim();
   setCell(key, slot, cell);
+}
+
+/** Ingrédients d'un repas libre (liste vide = aucun), note et verrou conservés. */
+export function setFreeIngredients(key, slot, ids) {
+  const next = { ...(getCell(key, slot) || {}), free: true };
+  if (ids.length) next.ingredients = [...ids];
+  else delete next.ingredients;
+  setCell(key, slot, next);
 }
 
 /** Retire le contenu d'une case en conservant son verrou. */

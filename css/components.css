@@ -173,6 +173,55 @@ table.nutri { border-collapse: collapse; width: 100%; font-size: .85rem; font-va
 }
 .remaining { display: block; color: var(--accent-strong); font-size: .78rem; font-weight: 600; }
 
+/*
+ * Largeur disponible (fenêtre ou colonne du formulaire de plat) : le tableau
+ * s'adapte à la place qu'on lui laisse plutôt qu'à l'écran, pour ne jamais
+ * obliger à défiler de côté.
+ *  - place moyenne : cellules et textes resserrés, en-têtes sur deux lignes ;
+ *  - peu de place : une fiche par ingrédient (nom et quantité, puis les
+ *    valeurs sur une grille de 4 colonnes, chacune avec son libellé).
+ */
+.table-scroll { container-type: inline-size; }
+@container (max-width: 860px) {
+  table.nutri { font-size: .78rem; }
+  .nutri th, .nutri td { padding: 5px 6px; }
+  .nutri thead th { white-space: normal; line-height: 1.15; }
+  .nutri td.qty { min-width: 70px; }
+  .remaining { font-size: .72rem; }
+}
+@container (max-width: 620px) {
+  table.nutri, .nutri tbody, .nutri tfoot, .nutri tr, .nutri th, .nutri td { display: block; }
+  .nutri thead { display: none; }
+  .nutri tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nutri tbody tr:nth-child(even) > *, .nutri tbody tr:hover > * { background: none; }
+  .nutri tbody tr:nth-child(even) { background: var(--surface-2); }
+  .nutri tfoot tr { background: var(--accent-soft); border-top: 2px solid var(--accent); border-bottom: 0; }
+  .nutri th, .nutri td, .nutri tfoot th, .nutri tfoot td {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    white-space: normal;
+  }
+  .nutri tr > :nth-child(2) { border-right: 0; }
+  .nutri th[scope="row"] { position: static; grid-column: 1 / -1; font-size: .85rem; }
+  .nutri td.qty { grid-column: 1 / -1; min-width: 0; margin-bottom: 4px; color: var(--text-muted); }
+  .nutri td.qty-empty { display: none; }
+  .nutri td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .68rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+}
+
 /* ---------- Recette ---------- */
 
 ol.recipe { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -272,3 +321,14 @@ ol.recipe li { padding: 6px 10px; background: var(--surface-2); border-radius: 8
 .btn .ico { width: 16px; height: 16px; }
 .equiv-row { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .equiv-row input { width: 120px; }
+
+/* ---------- Ingrédients d'un repas libre (fenêtre de choix) ---------- */
+.free-ings-form { display: flex; flex-direction: column; gap: 8px; }
+.fi-search { width: 100%; }
+.fi-count { margin: 0; color: var(--accent-strong); font-weight: 600; }
+.fi-list { columns: 3 220px; column-gap: 24px; }
+.fi-group { break-inside: avoid; margin-bottom: 12px; }
+.fi-group h4 { margin: 0 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+/* Un ingrédient par ligne (« label.check » est en ligne par défaut). */
+.fi-list .fi-item { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
+.fi-list .fi-group[hidden], .fi-list .fi-item[hidden] { display: none; }

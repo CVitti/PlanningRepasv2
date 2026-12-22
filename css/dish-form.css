@@ -55,6 +55,15 @@
   .dish-form { grid-template-columns: 1fr 1fr; }
   .df-ings { grid-column: 1 / -1; }
 }
+/* Téléphone : une seule colonne (les largeurs minimales des colonnes
+   faisaient déborder le formulaire de l'écran). */
+@media (max-width: 760px) {
+  .dish-form { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .df-drop { max-height: none; }
+  /* Composition : le nom sur sa ligne, puis quantité, unité et suppression. */
+  .dish-form .compo-row { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 4px; }
+  .dish-form .compo-name { grid-column: 1 / -1; }
+}
 
 /* ---------- Fiche de détail ---------- */
 

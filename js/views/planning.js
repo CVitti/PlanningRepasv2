@@ -26,6 +26,7 @@ import * as P from '../model/planning.js';
 import { addFreeMeal } from '../model/shopping.js';
 import { openDishDetail } from './dish-detail.js';
 import { openDishForm } from './dish-form.js';
+import { openFreeIngredients } from './free-ingredients.js';
 import { SLOT_BADGES } from './widgets.js';
 import { actBtn, icon } from './icons.js';
 
@@ -178,6 +179,16 @@ function renderDesktop(ctx) {
  * couleur du plat répété. Jamais de couleur au petit-déjeuner : un même
  * petit-déj sur plusieurs jours s'affiche comme un plat simple.
  */
+/** Noms des ingrédients d'un repas libre (ceux encore au catalogue). */
+function freeIngredientNames(ctx, cell) {
+  return (cell.ingredients || []).map((id) => ctx.ingById.get(id)?.name).filter(Boolean);
+}
+
+/** Ingrédients d'un repas libre en une ligne : « Pain, Jambon, Comté ». */
+function freeIngredientsText(ctx, cell) {
+  return freeIngredientNames(ctx, cell).join(', ');
+}
+
 function dishCardStyle(ctx, dishId, slot) {
   if (ctx.stats.warnings.has(dishId)) return 'dish-warn';
   if (slot === 'pdj') return '';
@@ -235,7 +246,9 @@ function slotCell(ctx, day, slot) {
         title="Cliquer pour ${cell.note ? 'modifier' : 'ajouter'} une note">
         <span class="free-kicker">Repas libre</span>
         <span class="pcard-name free-text">${esc(cell.note || '')}</span>
+        ${freeIngredientsText(ctx, cell) ? `<span class="free-ings">${esc(freeIngredientsText(ctx, cell))}</span>` : ''}
         <span class="pcard-actions">
+          ${actBtn('ingredients', 'Ingrédients du repas libre', { act: 'free-ings', count: freeIngredientNames(ctx, cell).length || '' })}
           ${actBtn('shop', 'Ajouter à la liste de courses', { act: 'free-shop' })}
           ${locked ? '' : actBtn('remove', 'Retirer du créneau', { act: 'remove' })}
         </span>
@@ -354,9 +367,14 @@ function bindDesktop(el, ctx) {
         break;
       }
       case 'edit-note': editNote(slotEl.querySelector('.free-text'), key, slot); break;
+      case 'free-ings': openFreeIngredients(key, slot); break;
       case 'free-shop': {
-        addFreeMeal(key, slot, P.getCell(key, slot)?.note || '');
-        toastSuccess('Repas libre ajouté à la liste de courses.');
+        const cell = P.getCell(key, slot);
+        const { added, present } = addFreeMeal(key, slot, cell?.note || '', cell?.ingredients || []);
+        const parts = [];
+        if (added) parts.push(`${added} ingrédient(s) à quantité à définir`);
+        if (present) parts.push(`${present} déjà dans la liste`);
+        toastSuccess(`Repas libre ajouté à la liste de courses${parts.length ? ` (${parts.join(', ')})` : ''}.`);
         break;
       }
       case 'clear-week':
@@ -470,7 +488,9 @@ function renderMobile(ctx) {
             const dish = cell?.dish ? ctx.dishById.get(cell.dish) : null;
             const passed = isPassed(day.key, slot, ctx.settings.cutoff, now);
             const text = dish ? esc(dish.name)
-              : cell?.free ? `<em>${esc(cell.note || 'Repas libre')}</em>` : '<span class="muted">—</span>';
+              : cell?.free ? `<em>${esc(cell.note || 'Repas libre')}</em>${freeIngredientsText(ctx, cell)
+                ? `<small class="mslot-ings">${esc(freeIngredientsText(ctx, cell))}</small>` : ''}`
+                : '<span class="muted">—</span>';
             const next = nextSlot === `${day.key}|${slot}`;
             return `<div class="mslot ${passed ? 'passed' : ''} ${next ? 'next' : ''} ${dish ? dishCardStyle(ctx, dish.id, slot) : ''}"
                 ${dish ? `data-key="${day.key}" data-slot="${slot}"` : ''}>
