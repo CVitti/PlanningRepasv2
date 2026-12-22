@@ -4,7 +4,7 @@
  * aperçu de recette, contrôle de quantité −/+.
  */
 
-import { esc, fmtNum, fmtQty } from '../core/dom.js';
+import { esc, fmtNum, fmtQty, isMobile } from '../core/dom.js';
 import { NUTRIENTS, UNIT_TYPES } from '../model/defaults.js';
 import { formatValue } from '../model/nutrition.js';
 import { unitsByType, sorted, categoriesOrdered } from '../model/catalog.js';
@@ -46,6 +46,7 @@ export function storeOptions(selected) {
  */
 export function nutritionTable({ rows, total }, { qtyExtra } = {}) {
   if (!rows.length) return '<p class="muted">Aucun ingrédient.</p>';
+  if (isMobile()) return nutritionList({ rows, total }, { qtyExtra });
   const head = NUTRIENTS.map((n) => `<th title="${esc(n.label)} (${n.unit})">${esc(n.label)}<small>${n.unit}</small></th>`).join('');
   // data-label : nom de la colonne, affiché devant chaque valeur quand le
   // tableau, trop étroit, passe en une fiche par ingrédient (voir components.css).
@@ -61,6 +62,28 @@ export function nutritionTable({ rows, total }, { qtyExtra } = {}) {
   return `<div class="table-scroll"><table class="nutri">
       <thead><tr><th>Ingrédient</th><th>Quantité</th>${head}</tr></thead>
       <tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+}
+
+/**
+ * Version téléphone du tableau : une zone dépliable par ingrédient, repliée
+ * par défaut. Seuls le nom et la quantité restent visibles ; les valeurs
+ * nutritionnelles s'affichent au dépli (huit valeurs par ingrédient
+ * rendaient la composition trop longue à parcourir sur un petit écran).
+ * data-id sert à garder ouvertes les zones dépliées quand le formulaire de
+ * plat redessine la liste à chaque modification.
+ */
+function nutritionList({ rows, total }, { qtyExtra } = {}) {
+  const values = (v) => `<dl class="ni-values">${NUTRIENTS.map((n) =>
+    `<div><dt>${esc(n.label)} <small>${n.unit}</small></dt><dd>${formatValue(n.key, v[n.key])}</dd></div>`).join('')}</dl>`;
+  const items = rows.map((r) => `<details class="ni" data-id="${esc(r.ing.id)}">
+      <summary><span class="ni-name">${esc(r.ing.name)}</span>
+        <span class="ni-qty">${esc(fmtQty(r.qty, r.ing.unit))}${qtyExtra ? ` ${qtyExtra(r)}` : ''}</span></summary>
+      ${values(r.values)}
+    </details>`).join('');
+  return `<div class="nutri-list">${items}
+      <details class="ni ni-total" data-id="total"><summary><span class="ni-name">Total par portion</span></summary>
+        ${values(total)}</details>
+    </div>`;
 }
 
 /** Aperçu de la préparation : une étape par ligne, préfixe « Étape N » mis en valeur. */

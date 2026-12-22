@@ -4,7 +4,8 @@
  *
  * Ouverte depuis un créneau du planning, elle indique à côté de chaque
  * quantité le total pour les portions restantes : le créneau sélectionné et
- * les suivants de la semaine affichée (jamais les précédents).
+ * les suivants de la semaine affichée (jamais les précédents), sous la
+ * forme « (= 240 g pour 2 portions) ».
  */
 
 import { esc, fmtQty, html } from '../core/dom.js';
@@ -24,7 +25,7 @@ export function openDishDetail(dish, ctx = null) {
   nutrition.rows.sort((a, b) => a.ing.name.localeCompare(b.ing.name, 'fr'));
   const remaining = ctx ? remainingPortions(ctx.week, dish.id, ctx) : 0;
   const qtyExtra = remaining > 1
-    ? (r) => `<small class="remaining">(${esc(fmtQty(Math.round(r.qty * remaining * 1000) / 1000, r.ing.unit))} pour les ${remaining} portions restantes)</small>`
+    ? (r) => `<small class="remaining">(= ${esc(fmtQty(Math.round(r.qty * remaining * 1000) / 1000, r.ing.unit))} pour ${remaining} portions)</small>`
     : null;
 
   // La section « Préparation » n’est affichée que si la recette contient du texte.
