@@ -257,14 +257,16 @@ function bind(el) {
         const settings = Storage.get('settings');
         const w = availableWeeks(settings).find((x) => x.offset === selectedWeekOffset);
         if (!w) return;
-        // Un second import ajouterait toutes les quantités une deuxième fois.
-        const done = S.importedAt(w.week);
-        if (done && !await confirmDialog(`Cette semaine a déjà été importée le ${whenLabel(done)}.\n`
-          + 'L’importer à nouveau ajoutera ses quantités une seconde fois à la liste.',
-        { title: 'Semaine déjà importée', okLabel: 'Importer à nouveau' })) break;
         // Semaine courante : les repas déjà passés ne sont plus à acheter.
         const now = new Date();
         const keep = w.offset === 0 ? (p) => !isPassed(p.key, p.slot, settings.cutoff, now) : undefined;
+        // Un second import ajouterait ses quantités une deuxième fois : à
+        // confirmer, sauf si la liste n'a aucun ingrédient en commun avec la
+        // semaine (vide, ou vidée depuis le premier import).
+        const done = S.importedAt(w.week);
+        if (done && S.sharesIngredients(w.week, keep) && !await confirmDialog(`Cette semaine a déjà été importée le ${whenLabel(done)}.\n`
+          + 'L’importer à nouveau ajoutera ses quantités une seconde fois à la liste.',
+        { title: 'Semaine déjà importée', okLabel: 'Importer à nouveau' })) break;
         const { added, merged, skipped } = S.importWeek(w.week, keep);
         const note = skipped ? ` ${skipped} repas déjà passé(s) non importé(s).` : '';
         if (added + merged === 0) toastInfo(skipped ? `Aucun plat à venir dans cette semaine.${note}` : 'Aucun plat placé dans cette semaine.');

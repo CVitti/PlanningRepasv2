@@ -71,6 +71,18 @@ export function importWeek(week, keep = () => true) {
   return { added, merged, skipped };
 }
 
+/**
+ * Vrai si la liste contient (coché ou non) un ingrédient dont la semaine a
+ * besoin : un nouvel import pourrait alors l'acheter deux fois. Sans
+ * ingrédient commun (liste vide ou sans rapport), il n'y a rien à doubler.
+ */
+export function sharesIngredients(week, keep = () => true) {
+  const ids = new Set(Storage.get('shopping').map((it) => it.ingredientId).filter(Boolean));
+  if (!ids.size) return false;
+  for (const [id] of weekNeeds(week, mapById('dishes'), keep)) if (ids.has(id)) return true;
+  return false;
+}
+
 /** Date (ISO) du dernier import de la semaine, ou null. */
 export function importedAt(week) {
   return Storage.get('imports')?.[week.startKey] || null;
