@@ -111,27 +111,33 @@ export function addItem({ name, qty = null, unit = '', categoryId, storeId = nul
 }
 
 /**
- * Ajout d'un repas libre à la liste : une ligne avec sa note (pour penser à
- * trouver un repas), puis ses ingrédients, sans quantité (à définir dans la
- * liste). Un ingrédient déjà présent et non coché n'est pas ajouté en double.
- * @returns {{added: number, present: number}} ingrédients ajoutés / déjà présents
+ * Ajout d'un repas libre à la liste de courses :
+ *  - avec des ingrédients : seulement ses ingrédients, avec les quantités
+ *    choisies sur le repas (ajoutées à l'article non coché du même nom et de
+ *    la même unité, comme pour un import) ;
+ *  - sans ingrédient : une ligne avec sa note, pour penser à trouver un repas.
+ * @param {Array} items [{ id, qty }]
+ * @returns {{added: number, merged: number}} ingrédients ajoutés / complétés (0, 0 : ligne du repas)
  */
-export function addFreeMeal(key, slot, note, ingredientIds = []) {
-  const label = `Repas libre – ${shortLabel(key)} ${SLOT_LABELS[slot].toLowerCase()}`;
-  addItem({ name: note ? `${label} : ${note}` : label });
+export function addFreeMeal(key, slot, note, items = []) {
   const ingById = mapById('ingredients');
+  const known = items.filter((x) => ingById.has(x.id)); // ingrédients encore au catalogue
+  if (!known.length) {
+    const label = `Repas libre – ${shortLabel(key)} ${SLOT_LABELS[slot].toLowerCase()}`;
+    addItem({ name: note ? `${label} : ${note}` : label });
+    return { added: 0, merged: 0 };
+  }
   let added = 0;
-  let present = 0;
-  for (const id of ingredientIds) {
+  let merged = 0;
+  for (const { id, qty } of known) {
     const ing = ingById.get(id);
-    if (!ing) continue; // ingrédient supprimé du catalogue depuis
     const isNew = addItem({
-      name: ing.name, qty: null, unit: ing.unit, ingredientId: id,
+      name: ing.name, qty: qty ?? null, unit: ing.unit, ingredientId: id,
       categoryId: ing.categoryId, storeId: ing.storeId || null,
     });
-    if (isNew) added++; else present++;
+    if (isNew) added++; else merged++;
   }
-  return { added, present };
+  return { added, merged };
 }
 
 export function updateItem(id, patch) {

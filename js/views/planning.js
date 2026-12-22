@@ -13,7 +13,7 @@
  * fenêtre est grisé, sans contenu, et ignoré par tous les calculs.
  */
 
-import { esc, html, $, isMobile, byName } from '../core/dom.js';
+import { esc, html, $, isMobile, byName, fmtQty } from '../core/dom.js';
 import { addDays, longLabel, shortLabel, toKey } from '../core/dates.js';
 import { confirmDialog, openModal } from '../core/modal.js';
 import { toastSuccess, toastInfo } from '../core/toast.js';
@@ -179,12 +179,15 @@ function renderDesktop(ctx) {
  * couleur du plat répété. Jamais de couleur au petit-déjeuner : un même
  * petit-déj sur plusieurs jours s'affiche comme un plat simple.
  */
-/** Noms des ingrédients d'un repas libre (ceux encore au catalogue). */
+/** Ingrédients d'un repas libre encore au catalogue, avec leur quantité. */
 function freeIngredientNames(ctx, cell) {
-  return (cell.ingredients || []).map((id) => ctx.ingById.get(id)?.name).filter(Boolean);
+  return P.freeItems(cell).filter((x) => ctx.ingById.has(x.id)).map((x) => {
+    const ing = ctx.ingById.get(x.id);
+    return x.qty == null ? ing.name : `${ing.name} ${fmtQty(x.qty, ing.unit)}`;
+  });
 }
 
-/** Ingrédients d'un repas libre en une ligne : « Pain, Jambon, Comté ». */
+/** Ingrédients d'un repas libre en une ligne : « Pain 1 Unité, Jambon 100 g ». */
 function freeIngredientsText(ctx, cell) {
   return freeIngredientNames(ctx, cell).join(', ');
 }
@@ -370,11 +373,10 @@ function bindDesktop(el, ctx) {
       case 'free-ings': openFreeIngredients(key, slot); break;
       case 'free-shop': {
         const cell = P.getCell(key, slot);
-        const { added, present } = addFreeMeal(key, slot, cell?.note || '', cell?.ingredients || []);
-        const parts = [];
-        if (added) parts.push(`${added} ingrédient(s) à quantité à définir`);
-        if (present) parts.push(`${present} déjà dans la liste`);
-        toastSuccess(`Repas libre ajouté à la liste de courses${parts.length ? ` (${parts.join(', ')})` : ''}.`);
+        const { added, merged } = addFreeMeal(key, slot, cell?.note || '', P.freeItems(cell));
+        toastSuccess(added + merged
+          ? `Ingrédients du repas libre ajoutés à la liste de courses : ${added} ajouté(s), ${merged} complété(s).`
+          : 'Repas libre ajouté à la liste de courses.');
         break;
       }
       case 'clear-week':

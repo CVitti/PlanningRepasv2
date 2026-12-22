@@ -325,10 +325,16 @@ ol.recipe li { padding: 6px 10px; background: var(--surface-2); border-radius: 8
 /* ---------- Ingrédients d'un repas libre (fenêtre de choix) ---------- */
 .free-ings-form { display: flex; flex-direction: column; gap: 8px; }
 .fi-search { width: 100%; }
-.fi-count { margin: 0; color: var(--accent-strong); font-weight: 600; }
+.fi-selected {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--surface);
+}
+.fi-selected h4 small { font-weight: 400; }
 .fi-list { columns: 3 220px; column-gap: 24px; }
 .fi-group { break-inside: avoid; margin-bottom: 12px; }
-.fi-group h4 { margin: 0 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.free-ings-form h4 { margin: 0 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
 /* Un ingrédient par ligne (« label.check » est en ligne par défaut). */
 .fi-list .fi-item { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
 .fi-list .fi-group[hidden], .fi-list .fi-item[hidden] { display: none; }
