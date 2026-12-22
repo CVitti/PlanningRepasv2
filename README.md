@@ -18,7 +18,7 @@ Adresse du site : **https://cvitti.github.io/PlanningRepasv2/**
 - On place un plat en le **glissant** depuis la liste des plats. Un plat déjà
   placé se déplace ou s'échange avec un autre de la même façon.
 - Un créneau peut être marqué **« Libre »** (restaurant, pique-nique…), avec
-  une note et, si besoin, les ingrédients à prévoir, sans quantité.
+  une note et, si besoin, les ingrédients à prévoir avec leur quantité.
 - Un **cadenas** protège un créneau : il ne peut plus être modifié par erreur
   et n'est pas effacé quand on vide la semaine.
 - Les repas passés sont grisés. Le prochain repas est mis en couleur et le
@@ -156,9 +156,9 @@ les quantités des plats concernés (par exemple 80 g → 0,08 kg).
   petits-déjeuners de la semaine, avec le bouton calendrier de sa carte.
 - **Libre** sur un créneau vide marque un repas sans plat du catalogue. Un
   clic sur la carte ajoute une note. Le bouton liste, à côté du panier,
-  permet de cocher les ingrédients à prévoir. Le bouton panier ajoute le repas
-  à la liste de courses comme pense-bête, avec ses ingrédients : leur
-  quantité y reste à définir.
+  permet de cocher les ingrédients à prévoir et d'indiquer leur quantité pour
+  ce repas. Le bouton panier ajoute ces ingrédients à la liste de courses.
+  Sans ingrédient, il y ajoute le repas lui-même, comme pense-bête.
 - Le **cadenas** d'un créneau le protège. La corbeille en haut à droite vide
   la semaine, sauf les créneaux protégés.
 - L'œil d'un plat ouvre sa fiche : ingrédients, quantités pour les portions
