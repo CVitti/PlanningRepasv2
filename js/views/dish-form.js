@@ -87,7 +87,11 @@ export function openDishForm(dish = null, { copy = false } = {}) {
   }
 
   function renderNutri() {
-    $('.df-nutri', body).innerHTML = nutritionTable(compositionNutrition(draft.ingredients, ingById));
+    const box = $('.df-nutri', body);
+    // Sur téléphone, les zones dépliées restent ouvertes après une modification.
+    const open = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.id));
+    box.innerHTML = nutritionTable(compositionNutrition(draft.ingredients, ingById));
+    for (const d of box.querySelectorAll('details')) if (open.has(d.dataset.id)) d.open = true;
   }
 
   function renderAvailable() {

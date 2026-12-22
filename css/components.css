@@ -338,3 +338,55 @@ ol.recipe li { padding: 6px 10px; background: var(--surface-2); border-radius: 8
 /* Un ingrédient par ligne (« label.check » est en ligne par défaut). */
 .fi-list .fi-item { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
 .fi-list .fi-group[hidden], .fi-list .fi-item[hidden] { display: none; }
+
+/*
+ * Composition sur téléphone (widgets.js, nutritionList) : une zone dépliable
+ * par ingrédient, avec le nom et la quantité ; les valeurs au dépli.
+ */
+.nutri-list { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.ni + .ni { border-top: 1px solid var(--border); }
+.ni:nth-child(even) { background: var(--surface-2); }
+/* Chevron, puis le nom ; la quantité toujours sur la ligne suivante, sous le nom. */
+.ni summary {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.ni summary::-webkit-details-marker { display: none; }
+/* Chevron à gauche, tourné quand la zone est ouverte. */
+.ni summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: translateY(-2px) rotate(-45deg);
+  transition: transform .15s;
+}
+.ni[open] summary::before { transform: translateY(-3px) rotate(45deg); }
+.ni-name { font-weight: 600; }
+.ni-qty { grid-column: 2; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ni-qty .remaining { display: inline; font-size: .8rem; }
+.ni-total { background: var(--accent-soft) !important; border-top: 2px solid var(--accent) !important; }
+.ni-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin: 0;
+  padding: 0 12px 10px 34px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+/* Valeur en bas de sa case : alignées sur une ligne même si un libellé passe sur deux. */
+.ni-values > div { display: flex; flex-direction: column; justify-content: space-between; }
+.ni-values dt { font-size: .68rem; color: var(--text-muted); }
+.ni-values dt small { font-size: inherit; }
+.ni-values dd { margin: 0; font-weight: 600; }
+@media (max-width: 380px) {
+  .ni-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

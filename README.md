@@ -162,7 +162,8 @@ les quantités des plats concernés (par exemple 80 g → 0,08 kg).
 - Le **cadenas** d'un créneau le protège. La corbeille en haut à droite vide
   la semaine, sauf les créneaux protégés.
 - L'œil d'un plat ouvre sa fiche : ingrédients, quantités pour les portions
-  restantes, valeurs nutritionnelles et recette.
+  restantes, valeurs nutritionnelles et recette. Sur téléphone, chaque
+  ingrédient se déplie pour afficher ses valeurs nutritionnelles.
 
 ### 4. Faire les courses (onglet Courses)
 1. Sur l'ordinateur, choisis la semaine avec les flèches de « Importer une
