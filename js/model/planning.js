@@ -144,6 +144,22 @@ export function weekHasLocks(week) {
   return weekSlots(week).some((s) => s.inWindow && getCell(s.key, s.slot)?.locked);
 }
 
+/**
+ * Repas libres de la semaine ayant des ingrédients avec quantité (créneaux de
+ * la fenêtre uniquement) : { key, slot, items: [{ id, qty }] }. Ils
+ * comptent dans l'import de la semaine, au même titre que les plats.
+ */
+export function weekFreeMeals(week) {
+  const out = [];
+  for (const s of weekSlots(week)) {
+    const cell = s.inWindow ? getCell(s.key, s.slot) : null;
+    if (!cell?.free) continue;
+    const items = freeItems(cell).filter((x) => x.qty > 0);
+    if (items.length) out.push({ key: s.key, slot: s.slot, items });
+  }
+  return out;
+}
+
 /** Plats placés dans la semaine (créneaux de la fenêtre uniquement), dans l'ordre. */
 export function weekPlacements(week) {
   const out = [];

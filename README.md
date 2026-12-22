@@ -39,7 +39,8 @@ Adresse du site : **https://cvitti.github.io/PlanningRepasv2/**
 
 ### La liste de courses
 - Un clic **importe une semaine du planning** : les ingrédients de tous les
-  plats sont additionnés et rangés par magasin, puis par rayon.
+  plats, et ceux des repas libres, sont additionnés et rangés par magasin,
+  puis par rayon.
 - Le site prévient si la semaine a déjà été importée. Pour la semaine en
   cours, les repas déjà passés ne sont pas repris.
 - On peut ajouter des articles à la main, et garder des **favoris** pour les
@@ -157,8 +158,9 @@ les quantités des plats concernés (par exemple 80 g → 0,08 kg).
 - **Libre** sur un créneau vide marque un repas sans plat du catalogue. Un
   clic sur la carte ajoute une note. Le bouton liste, à côté du panier,
   permet de cocher les ingrédients à prévoir et d'indiquer leur quantité pour
-  ce repas. Le bouton panier ajoute ces ingrédients à la liste de courses.
-  Sans ingrédient, il y ajoute le repas lui-même, comme pense-bête.
+  ce repas. Ces ingrédients sont repris par l'import de la semaine dans la
+  liste de courses ; le bouton panier les y ajoute aussi à l'unité. Sans
+  ingrédient, il y ajoute le repas lui-même, comme pense-bête.
 - Le **cadenas** d'un créneau le protège. La corbeille en haut à droite vide
   la semaine, sauf les créneaux protégés.
 - L'œil d'un plat ouvre sa fiche : ingrédients, quantités pour les portions
