@@ -48,6 +48,7 @@
 .mslot.passed.dish-warn { background: var(--passed-bg) !important; outline-color: color-mix(in srgb, var(--text-muted) 45%, transparent); }
 .mslot-label { width: 76px; flex: none; font-size: .8rem; color: var(--text-muted); font-weight: 600; }
 .mslot-dish { flex: 1; font-weight: 500; }
+.mslot-ings { display: block; font-weight: 400; color: var(--text-muted); }
 .mslot-go { color: var(--text-muted); font-size: 1.2rem; }
 .mslot[data-key] { cursor: pointer; }
 
@@ -55,6 +56,8 @@
   .desktop-only { display: none !important; }
   .app-header { gap: 10px; padding: 0 10px; }
   .brand-name { display: none; }
+  /* Synchronisation : symbole seul (libellé dans l'infobulle). */
+  .sync .sync-text { display: none; }
   .main-nav a { padding: 8px 12px; }
   #view { padding: 12px 10px 20px; }
 
@@ -91,9 +94,6 @@
 }
 
 @media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
-  /* Détail d'un plat : la quantité garde sa largeur, le tableau défile. */
-  .nutri td.qty { min-width: 170px; }
-
   /* Catalogue : pas de survol au doigt, les actions des cartes sont donc
      toujours visibles, sous le contenu (et non par-dessus le nom). */
   .ccard .card-actions { position: static; opacity: 1; justify-content: flex-end; margin-top: 4px; }

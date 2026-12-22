@@ -110,10 +110,28 @@ export function addItem({ name, qty = null, unit = '', categoryId, storeId = nul
   return !existing;
 }
 
-/** Ajout manuel d'un repas libre (avec sa note) pour penser à trouver un repas. */
-export function addFreeMeal(key, slot, note) {
+/**
+ * Ajout d'un repas libre à la liste : une ligne avec sa note (pour penser à
+ * trouver un repas), puis ses ingrédients, sans quantité (à définir dans la
+ * liste). Un ingrédient déjà présent et non coché n'est pas ajouté en double.
+ * @returns {{added: number, present: number}} ingrédients ajoutés / déjà présents
+ */
+export function addFreeMeal(key, slot, note, ingredientIds = []) {
   const label = `Repas libre – ${shortLabel(key)} ${SLOT_LABELS[slot].toLowerCase()}`;
   addItem({ name: note ? `${label} : ${note}` : label });
+  const ingById = mapById('ingredients');
+  let added = 0;
+  let present = 0;
+  for (const id of ingredientIds) {
+    const ing = ingById.get(id);
+    if (!ing) continue; // ingrédient supprimé du catalogue depuis
+    const isNew = addItem({
+      name: ing.name, qty: null, unit: ing.unit, ingredientId: id,
+      categoryId: ing.categoryId, storeId: ing.storeId || null,
+    });
+    if (isNew) added++; else present++;
+  }
+  return { added, present };
 }
 
 export function updateItem(id, patch) {

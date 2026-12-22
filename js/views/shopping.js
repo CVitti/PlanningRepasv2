@@ -152,10 +152,10 @@ function itemRow(it, mobile) {
       <span class="item-name">${esc(it.name)}</span>`;
   if (mobile) {
     return `<label class="item ${it.checked ? 'checked' : ''}" data-id="${esc(it.id)}">${head}
-        <span class="item-qty-text">${esc(fmtQty(it.qty, it.unit))}</span></label>`;
+        <span class="item-qty-text">${it.qty == null && it.unit ? 'quantité à définir' : esc(fmtQty(it.qty, it.unit))}</span></label>`;
   }
   return `<div class="item ${it.checked ? 'checked' : ''}" data-id="${esc(it.id)}">${head}
-      <input class="item-qty" data-field="qty" inputmode="decimal" value="${it.qty == null ? '' : esc(fmtNum(it.qty, 3))}" aria-label="Quantité">
+      <input class="item-qty" data-field="qty" inputmode="decimal" value="${it.qty == null ? '' : esc(fmtNum(it.qty, 3))}" placeholder="?" title="${it.qty == null ? 'Quantité à définir' : 'Quantité'}" aria-label="Quantité">
       <select data-field="unit" aria-label="Unité">${unitOptions(it.unit, { allowEmpty: true })}</select>
       <select data-field="categoryId" aria-label="Catégorie">${categoryOptions(it.categoryId)}</select>
       <select data-field="storeId" aria-label="Magasin">${storeOptions(it.storeId)}</select>

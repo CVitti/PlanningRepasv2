@@ -47,13 +47,17 @@ export function storeOptions(selected) {
 export function nutritionTable({ rows, total }, { qtyExtra } = {}) {
   if (!rows.length) return '<p class="muted">Aucun ingrédient.</p>';
   const head = NUTRIENTS.map((n) => `<th title="${esc(n.label)} (${n.unit})">${esc(n.label)}<small>${n.unit}</small></th>`).join('');
+  // data-label : nom de la colonne, affiché devant chaque valeur quand le
+  // tableau, trop étroit, passe en une fiche par ingrédient (voir components.css).
+  const cells = (values) => NUTRIENTS.map((n) =>
+    `<td data-label="${esc(`${n.label} (${n.unit})`)}">${formatValue(n.key, values[n.key])}</td>`).join('');
   const body = rows.map((r) => `<tr>
       <th scope="row">${esc(r.ing.name)}</th>
       <td class="qty">${esc(fmtQty(r.qty, r.ing.unit))}${qtyExtra ? qtyExtra(r) : ''}</td>
-      ${NUTRIENTS.map((n) => `<td>${formatValue(n.key, r.values[n.key])}</td>`).join('')}
+      ${cells(r.values)}
     </tr>`).join('');
-  const foot = `<tr><th scope="row">Total par portion</th><td></td>
-      ${NUTRIENTS.map((n) => `<td>${formatValue(n.key, total[n.key])}</td>`).join('')}</tr>`;
+  const foot = `<tr><th scope="row">Total par portion</th><td class="qty-empty"></td>
+      ${cells(total)}</tr>`;
   return `<div class="table-scroll"><table class="nutri">
       <thead><tr><th>Ingrédient</th><th>Quantité</th>${head}</tr></thead>
       <tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
