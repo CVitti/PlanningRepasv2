@@ -136,6 +136,14 @@
 .slot > .btn-free, .slot > .muted { align-self: center; }
 .slot.slot-off { background: var(--off-bg); }
 /*
+ * Coin bas droit du tableau : la grille n'est pas rognée (overflow), sinon
+ * l'en-tête collant cesserait de suivre le défilement. La dernière case
+ * reprend donc l'arrondi du cadre (14px moins sa bordure), pour qu'un fond
+ * hachuré ou coloré n'en dépasse pas.
+ */
+.pgrid-row:last-child > :last-child { border-bottom-right-radius: 13px; }
+.pgrid-row:last-child > :first-child { border-bottom-left-radius: 13px; }
+/*
  * Prochain repas : le fond --today est porté par la carte elle-même (à
  * l'intérieur de sa bordure), la case restant neutre. Une case encore vide
  * garde ce fond, sinon le prochain repas ne serait plus repérable.
