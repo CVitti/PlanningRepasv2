@@ -303,6 +303,9 @@
 .dcard-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dcard-meta { display: flex; gap: 6px; align-items: center; font-size: .78rem; color: var(--text-muted); flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
 .dcard-slots { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
+/* Lignes à leur hauteur naturelle : dans la carte de hauteur fixe, une ligne
+   « overflow: hidden » pouvait rétrécir et rogner le bas de ses badges. */
+.dcard-name, .dcard-meta, .dcard-slots { flex-shrink: 0; }
 /*
  * Plat placé dans la semaine affichée : même style que le plat à portions
  * manquantes (fond teinté + pointillés), en vert. Le signalement des portions
