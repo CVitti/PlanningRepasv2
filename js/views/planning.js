@@ -179,17 +179,21 @@ function renderDesktop(ctx) {
  * couleur du plat répété. Jamais de couleur au petit-déjeuner : un même
  * petit-déj sur plusieurs jours s'affiche comme un plat simple.
  */
-/** Ingrédients d'un repas libre encore au catalogue, avec leur quantité. */
-function freeIngredientNames(ctx, cell) {
+/**
+ * Ingrédients d'un repas libre encore au catalogue. La carte du planning
+ * n'affiche que les noms (place comptée) ; le planning mobile, une ligne par
+ * créneau, ajoute les quantités (withQty).
+ */
+function freeIngredientNames(ctx, cell, withQty = false) {
   return P.freeItems(cell).filter((x) => ctx.ingById.has(x.id)).map((x) => {
     const ing = ctx.ingById.get(x.id);
-    return x.qty == null ? ing.name : `${ing.name} ${fmtQty(x.qty, ing.unit)}`;
+    return withQty && x.qty != null ? `${ing.name} ${fmtQty(x.qty, ing.unit)}` : ing.name;
   });
 }
 
-/** Ingrédients d'un repas libre en une ligne : « Pain 1 Unité, Jambon 100 g ». */
-function freeIngredientsText(ctx, cell) {
-  return freeIngredientNames(ctx, cell).join(', ');
+/** Ingrédients en une ligne : « Pain, Jambon » (ou « Pain 1 Unité, Jambon 100 g »). */
+function freeIngredientsText(ctx, cell, withQty = false) {
+  return freeIngredientNames(ctx, cell, withQty).join(', ');
 }
 
 function dishCardStyle(ctx, dishId, slot) {
@@ -491,7 +495,7 @@ function renderMobile(ctx) {
             const passed = isPassed(day.key, slot, ctx.settings.cutoff, now);
             const text = dish ? esc(dish.name)
               : cell?.free ? `<em>${esc(cell.note || 'Repas libre')}</em>${freeIngredientsText(ctx, cell)
-                ? `<small class="mslot-ings">${esc(freeIngredientsText(ctx, cell))}</small>` : ''}`
+                ? `<small class="mslot-ings">${esc(freeIngredientsText(ctx, cell, true))}</small>` : ''}`
                 : '<span class="muted">—</span>';
             const next = nextSlot === `${day.key}|${slot}`;
             return `<div class="mslot ${passed ? 'passed' : ''} ${next ? 'next' : ''} ${dish ? dishCardStyle(ctx, dish.id, slot) : ''}"
