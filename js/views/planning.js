@@ -13,7 +13,7 @@
  * fenêtre est grisé, sans contenu, et ignoré par tous les calculs.
  */
 
-import { esc, html, $, isMobile, byName, fmtQty } from '../core/dom.js';
+import { esc, html, $, isMobile, byName } from '../core/dom.js';
 import { addDays, longLabel, shortLabel, toKey } from '../core/dates.js';
 import { confirmDialog, openModal } from '../core/modal.js';
 import { toastSuccess, toastInfo } from '../core/toast.js';
@@ -180,20 +180,17 @@ function renderDesktop(ctx) {
  * petit-déj sur plusieurs jours s'affiche comme un plat simple.
  */
 /**
- * Ingrédients d'un repas libre encore au catalogue. La carte du planning
- * n'affiche que les noms (place comptée) ; le planning mobile, une ligne par
- * créneau, ajoute les quantités (withQty).
+ * Noms des ingrédients d'un repas libre encore au catalogue. Les quantités
+ * ne sont pas affichées sur le planning (place comptée, ordinateur comme
+ * mobile) : elles se consultent dans la fenêtre des ingrédients.
  */
-function freeIngredientNames(ctx, cell, withQty = false) {
-  return P.freeItems(cell).filter((x) => ctx.ingById.has(x.id)).map((x) => {
-    const ing = ctx.ingById.get(x.id);
-    return withQty && x.qty != null ? `${ing.name} ${fmtQty(x.qty, ing.unit)}` : ing.name;
-  });
+function freeIngredientNames(ctx, cell) {
+  return P.freeItems(cell).filter((x) => ctx.ingById.has(x.id)).map((x) => ctx.ingById.get(x.id).name);
 }
 
-/** Ingrédients en une ligne : « Pain, Jambon » (ou « Pain 1 Unité, Jambon 100 g »). */
-function freeIngredientsText(ctx, cell, withQty = false) {
-  return freeIngredientNames(ctx, cell, withQty).join(', ');
+/** Ingrédients en une ligne : « Pain, Jambon ». */
+function freeIngredientsText(ctx, cell) {
+  return freeIngredientNames(ctx, cell).join(', ');
 }
 
 function dishCardStyle(ctx, dishId, slot) {
@@ -495,7 +492,7 @@ function renderMobile(ctx) {
             const passed = isPassed(day.key, slot, ctx.settings.cutoff, now);
             const text = dish ? esc(dish.name)
               : cell?.free ? `<em>${esc(cell.note || 'Repas libre')}</em>${freeIngredientsText(ctx, cell)
-                ? `<small class="mslot-ings">${esc(freeIngredientsText(ctx, cell, true))}</small>` : ''}`
+                ? `<small class="mslot-ings">${esc(freeIngredientsText(ctx, cell))}</small>` : ''}`
                 : '<span class="muted">—</span>';
             const next = nextSlot === `${day.key}|${slot}`;
             return `<div class="mslot ${passed ? 'passed' : ''} ${next ? 'next' : ''} ${dish ? dishCardStyle(ctx, dish.id, slot) : ''}"
