@@ -96,7 +96,14 @@ export function renderSettings(root) {
         <h2>Compte</h2>
         <p>Gist de données : <code class="mono">${esc(Creds.getGistId())}</code>
           <button class="btn btn-small" data-act="copy-gist">Copier</button></p>
-        <button class="btn btn-danger" data-act="logout">Se déconnecter de cet appareil</button>
+        ${Creds.isLinkSession() ? '<p class="muted small">Connecté par lien de connexion : les identifiants seront effacés à la fermeture de cet onglet.</p>' : ''}
+        <p class="muted small">Le lien de connexion contient ton token et l’identifiant du Gist : ouvert sur un autre
+          appareil, il connecte sans rien saisir, pour l’onglet en cours seulement. Utile sur un appareil qui
+          ne garde rien d’une session à l’autre. Garde-le aussi secret que le token.</p>
+        <div class="btn-row">
+          <button class="btn" data-act="copy-link">Copier le lien de connexion</button>
+          <button class="btn btn-danger" data-act="logout">Se déconnecter de cet appareil</button>
+        </div>
       </div>
     </div>`);
 
@@ -143,10 +150,16 @@ export function renderSettings(root) {
       navigator.clipboard.writeText(Creds.getGistId())
         .then(() => toastSuccess('Identifiant copié.'), () => toastError('Copie impossible.'));
     }
+    if (act === 'copy-link' && await confirmDialog('Ce lien contient ton token GitHub : toute personne qui l’obtient '
+      + 'peut lire et modifier tes Gists. Ne le partage pas et garde-le uniquement dans les favoris de ton appareil. '
+      + 'Pour l’invalider, supprime le token sur GitHub.', { title: 'Copier le lien de connexion', okLabel: 'Copier le lien' })) {
+      navigator.clipboard.writeText(Creds.connectionLink())
+        .then(() => toastSuccess('Lien de connexion copié.'), () => toastError('Copie impossible.'));
+    }
     if (act === 'logout' && await confirmDialog('Effacer le token et l’identifiant du Gist de cet appareil ? '
       + 'Tes données restent dans le Gist.', { okLabel: 'Se déconnecter', danger: true })) {
       if (Storage.hasPending()) await Storage.flush();
-      Creds.clearAll();
+      Creds.logout();
       location.reload();
     }
   });

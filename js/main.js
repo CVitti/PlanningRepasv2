@@ -46,9 +46,13 @@ let renderQueued = false;
 /* ---------- Démarrage ---------- */
 
 async function boot() {
+  // Lien de connexion (#token=…&gist=…) : lu et retiré de l'adresse avant
+  // tout le reste, pour que les identifiants ne restent pas affichés.
+  const link = Creds.readLinkCredentials();
   initTheme();
   document.getElementById('version').textContent = VERSION;
   announceReload();
+  if (link && !link.ok) return showSetup(1, { message: link.message, onDone: startApp });
   if (!Creds.getToken()) return showSetup(1, { onDone: startApp });
   if (!Creds.getGistId()) return showSetup(2, { onDone: startApp });
   return startApp();
@@ -249,7 +253,16 @@ function scheduleRender() {
   });
 }
 
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', async () => {
+  // Lien de connexion ouvert dans un onglet déjà sur le site : seule l'ancre
+  // change, la page ne se recharge pas d'elle-même. Les identifiants sont
+  // lus (et l'adresse nettoyée), puis l'application redémarre avec eux.
+  if (/(^|[#/&])token=/.test(location.hash)) {
+    if (Storage.hasPending()) await Storage.flush();
+    Creds.readLinkCredentials();
+    location.reload();
+    return;
+  }
   if (document.getElementById('view')) {
     renderRoute();
     window.scrollTo(0, 0);
