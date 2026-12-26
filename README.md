@@ -146,7 +146,7 @@ supprimer au fur et à mesure. L'ordre conseillé :
   comme passé (par défaut 9 h, 14 h et 21 h).
 - **Navigation** : le nombre de semaines passées et à venir consultables. Les
   semaines plus anciennes sont effacées automatiquement.
-- **Thème** : au choix. Il est propre à chaque appareil.
+- **Thème** : au choix (sombre par défaut). Il est propre à chaque appareil.
 
 ### 2. Préparer le catalogue (onglet Catalogue)
 Dans cet ordre, car chaque étape sert à la suivante :

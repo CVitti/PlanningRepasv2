@@ -23,11 +23,16 @@
     // Thème appliqué avant le premier affichage pour éviter un flash clair.
     (function () {
       // Même logique que js/core/theme.js (garder les deux en phase).
+      // Aucun thème enregistré (ou stockage refusé) : thème sombre.
       var ids = ['light', 'sauge', 'menthe', 'brume', 'lavande', 'peche', 'rose'];
-      var c = localStorage.getItem('planningRepas.theme') || 'auto';
-      var l = localStorage.getItem('planningRepas.lightTheme');
+      var c = null, l = null;
+      try {
+        c = localStorage.getItem('planningRepas.theme');
+        l = localStorage.getItem('planningRepas.lightTheme');
+      } catch (e) { /* stockage refusé */ }
       if (ids.indexOf(l) < 0) l = 'light';
-      if (c !== 'dark' && ids.indexOf(c) < 0) c = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : l;
+      if (c === 'auto') c = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : l;
+      else if (c !== 'dark' && ids.indexOf(c) < 0) c = 'dark';
       document.documentElement.dataset.theme = c;
     })();
   </script>
