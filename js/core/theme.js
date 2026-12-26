@@ -3,7 +3,8 @@
  *
  * Le choix est propre à chaque appareil (localStorage) : on peut vouloir le
  * thème sombre sur le téléphone et la Sauge sur le PC. « auto » suit le
- * réglage du système. Le thème est aussi appliqué par un petit script dans
+ * réglage du système. Sans choix enregistré (ou si le navigateur refuse le
+ * stockage), le thème sombre s'applique. Le thème est aussi appliqué par un petit script dans
  * index.html, avant le premier affichage, pour éviter un flash : ce script
  * reprend la même logique et doit rester cohérent avec ce fichier.
  */
@@ -34,14 +35,21 @@ export const THEMES = [
 const LIGHT_IDS = THEMES.filter((t) => t.id !== 'dark').map((t) => t.id);
 const byId = (id) => THEMES.find((t) => t.id === id);
 
-/** Choix enregistré ; une valeur inconnue (ancienne version…) vaut « auto ». */
+export const DEFAULT_THEME = 'dark';
+
+/** Lecture protégée : certains navigateurs refusent le stockage (exception). */
+const load = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch { /* choix gardé pour la page */ } };
+let unsaved = null; // choix fait sur un appareil qui refuse le stockage
+
+/** Choix enregistré ; aucun choix ou une valeur inconnue vaut le thème sombre. */
 export function getThemeChoice() {
-  const c = localStorage.getItem(KEY);
-  return c === 'auto' || byId(c) ? c : 'auto';
+  const c = unsaved ?? load(KEY);
+  return c === 'auto' || byId(c) ? c : DEFAULT_THEME;
 }
 
 const lightTheme = () => {
-  const l = localStorage.getItem(LIGHT_KEY);
+  const l = load(LIGHT_KEY);
   return LIGHT_IDS.includes(l) ? l : 'light';
 };
 
@@ -60,8 +68,9 @@ function apply() {
 
 export function setThemeChoice(choice) {
   if (choice !== 'auto' && !byId(choice)) return;
-  localStorage.setItem(KEY, choice);
-  if (LIGHT_IDS.includes(choice)) localStorage.setItem(LIGHT_KEY, choice);
+  unsaved = choice;
+  save(KEY, choice);
+  if (LIGHT_IDS.includes(choice)) save(LIGHT_KEY, choice);
   apply();
 }
 
