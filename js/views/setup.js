@@ -141,7 +141,7 @@ async function stepGist(body) {
   });
 
   $('[data-logout]', body).addEventListener('click', () => {
-    Creds.clearAll();
+    Creds.logout();
     showSetup(1);
   });
 }

@@ -103,6 +103,26 @@ Tes Gists sont visibles à tout moment sur **https://gist.github.com/**.
 2. Colle l'**identifiant du Gist** dans « Identifiant d'un Gist existant »,
    puis **Utiliser ce Gist**.
 
+### Lien de connexion (facultatif)
+Pour un appareil qui oublie tout à chaque session (navigation privée,
+ordinateur partagé ou professionnel…), un lien peut te connecter sans rien
+saisir :
+
+```
+https://<adresse du site>/#token=<ta clé>&gist=<identifiant du Gist>
+```
+
+- Sur un appareil déjà connecté, **Réglages → Compte → Copier le lien de
+  connexion** le prépare pour toi. Enregistre-le en favori sur l'autre
+  appareil.
+- La connexion ne vaut que pour l'onglet ouvert : tout est effacé à sa
+  fermeture. La clé est retirée de la barre d'adresse dès l'ouverture et
+  n'est jamais envoyée au serveur du site.
+- Ce lien contient ta clé : garde-le aussi secret qu'elle. S'il est perdu ou
+  partagé, supprime la clé sur
+  [github.com/settings/tokens](https://github.com/settings/tokens) et crées-en
+  une nouvelle.
+
 ### Installer le site sur le téléphone
 - **iPhone (Safari)** : bouton Partager → **Sur l'écran d'accueil**.
 - **Android (Chrome)** : menu ⋮ → **Ajouter à l'écran d'accueil** (ou
